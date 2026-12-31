@@ -59,16 +59,16 @@ PerfettoResult readPerfetto(String path) {
       notes: [
         const Loc(
           'This is a binary Perfetto trace. Reading it needs the Perfetto schema, which this '
-          'tool does not carry; parsing it halfway would produce numbers that look right and '
-          'are not.',
+              'tool does not carry; parsing it halfway would produce numbers that look right and '
+              'are not.',
           'دي trace من Perfetto بصيغة binary. قراءتها محتاجة schema بتاع Perfetto، والأداة دي '
-          'مش شايلاه؛ قراءة نصها هتطلع أرقام شكلها صح ومش صح.',
+              'مش شايلاه؛ قراءة نصها هتطلع أرقام شكلها صح ومش صح.',
         ),
         Loc(
           'Convert it first: perfetto --txt -i $path -o trace.json  (or export JSON from '
-          'ui.perfetto.dev), then pass the JSON here.',
+              'ui.perfetto.dev), then pass the JSON here.',
           'حوّلها الأول: perfetto --txt -i $path -o trace.json (أو صدّر JSON من '
-          'ui.perfetto.dev)، وبعدين مرّر الـJSON هنا.',
+              'ui.perfetto.dev)، وبعدين مرّر الـJSON هنا.',
         ),
       ],
     );
@@ -87,7 +87,9 @@ PerfettoResult readPerfetto(String path) {
     slices[name] = (slices[name] ?? 0) + dur / 1000.0;
     // Flutter's engine emits a slice per frame. Both the timeline marker names
     // and the app's own frames are accepted; whichever is present is counted.
-    if (name == 'Frame' || name == 'FRAME' || name.startsWith('Frame #') ||
+    if (name == 'Frame' ||
+        name == 'FRAME' ||
+        name.startsWith('Frame #') ||
         name == 'Animator::BeginFrame') {
       frames.add(dur / 1000.0);
     }
@@ -95,9 +97,9 @@ PerfettoResult readPerfetto(String path) {
   if (frames.isEmpty) {
     notes.add(const Loc(
       'The trace has slices but none named like a Flutter frame. It may be an app trace without '
-      'frame slices, or a system trace; this parser only reads frame slices.',
+          'frame slices, or a system trace; this parser only reads frame slices.',
       'الـtrace فيه شرائح بس مفيش واحدة اسمها فريم Flutter. ممكن trace تطبيق من غير شرائح '
-      'فريمات، أو system trace؛ المحلل ده بيقرا شرائح الفريمات بس.',
+          'فريمات، أو system trace؛ المحلل ده بيقرا شرائح الفريمات بس.',
     ));
   }
   return PerfettoResult(
@@ -129,11 +131,11 @@ Report perfettoReport(PerfettoResult result, {int refreshHz = 60}) {
       confidence: Confidence.proven,
       recommendation: Loc(
         '${late.length} of ${result.frames.length} frames in the trace are over the '
-        '${budget.toStringAsFixed(1)}ms budget. p95 is ${pct(0.95).toStringAsFixed(2)}ms, '
-        'worst ${sorted.last.toStringAsFixed(2)}ms.',
+            '${budget.toStringAsFixed(1)}ms budget. p95 is ${pct(0.95).toStringAsFixed(2)}ms, '
+            'worst ${sorted.last.toStringAsFixed(2)}ms.',
         '${late.length} من ${result.frames.length} فريم في الـtrace فوق ميزانية '
-        '${budget.toStringAsFixed(1)} مللي. p95 هو ${pct(0.95).toStringAsFixed(2)} مللي، '
-        'وأسوأ فريم ${sorted.last.toStringAsFixed(2)} مللي.',
+            '${budget.toStringAsFixed(1)} مللي. p95 هو ${pct(0.95).toStringAsFixed(2)} مللي، '
+            'وأسوأ فريم ${sorted.last.toStringAsFixed(2)} مللي.',
       ),
       evidence: {
         'title': Loc('Frames from the trace', 'فريمات من الـtrace'),
@@ -143,7 +145,8 @@ Report perfettoReport(PerfettoResult result, {int refreshHz = 60}) {
     ));
   }
 
-  final top = result.slices.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  final top = result.slices.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
 
   return Report(
     command: 'native',
@@ -155,7 +158,8 @@ Report perfettoReport(PerfettoResult result, {int refreshHz = 60}) {
       Loc('Frames: ${result.frames.length} · slices: ${result.slices.length}',
           'الفريمات: ${result.frames.length} · الشرائح: ${result.slices.length}'),
       if (result.frames.isNotEmpty)
-        Loc('p50 ${pct(0.5).toStringAsFixed(2)}ms · p95 ${pct(0.95).toStringAsFixed(2)}ms · '
+        Loc(
+            'p50 ${pct(0.5).toStringAsFixed(2)}ms · p95 ${pct(0.95).toStringAsFixed(2)}ms · '
                 'worst ${sorted.last.toStringAsFixed(2)}ms',
             'p50 ${pct(0.5).toStringAsFixed(2)} مللي · p95 ${pct(0.95).toStringAsFixed(2)} مللي · '
                 'أسوأ ${sorted.last.toStringAsFixed(2)} مللي'),
@@ -196,7 +200,9 @@ String _sliceTable(List<MapEntry<String, double>> top, {required bool arabic}) {
 /// captures, so the report says which one it read.
 String describeCaptureKind(String path) {
   final name = path.toLowerCase();
-  if (name.endsWith('.perfetto-trace') || name.endsWith('.pftrace')) return 'perfetto';
+  if (name.endsWith('.perfetto-trace') || name.endsWith('.pftrace')) {
+    return 'perfetto';
+  }
   if (name.contains('gfxinfo') || name.endsWith('.txt')) return 'gfxinfo';
   if (name.endsWith('.json')) return 'perfetto-json';
   return 'unknown';

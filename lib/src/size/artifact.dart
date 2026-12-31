@@ -105,7 +105,8 @@ class SizeReport {
 
 /// Arabic label for a category key. Machine key stays the same in JSON; this is
 /// only the name a person reads.
-String categoryLabelAr(String key) => const {
+String categoryLabelAr(String key) =>
+    const {
       'native libs': 'مكتبات أصلية',
       'code (dex)': 'كود (dex)',
       'app assets': 'أصول التطبيق',
@@ -130,7 +131,9 @@ String _category(String path, bool bundle, {bool ios = false}) {
   if (p0.startsWith('assets/flutter_assets/')) return 'flutter runtime assets';
   if (p0.startsWith('assets/')) return 'other assets';
   if (p0.startsWith('res/')) return 'android resources';
-  if (p0 == 'AndroidManifest.xml' || p0 == 'resources.arsc') return 'manifest + resource table';
+  if (p0 == 'AndroidManifest.xml' || p0 == 'resources.arsc') {
+    return 'manifest + resource table';
+  }
   if (p0.startsWith('META-INF/')) return 'signature';
   return 'other';
 }
@@ -147,19 +150,32 @@ String _categoryIos(String path) {
     return 'other';
   }
   final appBinary = RegExp(r'^Payload/[^/]+\.app/([^/]+)$').firstMatch(path);
-  if (appBinary != null && !appBinary.group(1)!.contains('.')) return 'app binary';
-  if (lower.endsWith('.ttf') || lower.endsWith('.otf') || lower.contains('/fonts/')) {
+  if (appBinary != null && !appBinary.group(1)!.contains('.')) {
+    return 'app binary';
+  }
+  if (lower.endsWith('.ttf') ||
+      lower.endsWith('.otf') ||
+      lower.contains('/fonts/')) {
     return 'app fonts';
   }
-  if (lower.endsWith('assets.car') || lower.endsWith('.car')) return 'assets (Assets.car)';
-  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') ||
-      lower.endsWith('.gif') || lower.endsWith('.pdf')) {
+  if (lower.endsWith('assets.car') || lower.endsWith('.car')) {
+    return 'assets (Assets.car)';
+  }
+  if (lower.endsWith('.png') ||
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.gif') ||
+      lower.endsWith('.pdf')) {
     return 'app assets';
   }
-  if (lower.endsWith('.nib') || lower.endsWith('.storyboardc') || lower.contains('.storyboardc/')) {
+  if (lower.endsWith('.nib') ||
+      lower.endsWith('.storyboardc') ||
+      lower.contains('.storyboardc/')) {
     return 'resources';
   }
-  if (lower.contains('/plugins/') || lower.contains('.bundle/')) return 'resources';
+  if (lower.contains('/plugins/') || lower.contains('.bundle/')) {
+    return 'resources';
+  }
   if (lower.endsWith('.dylib') || lower.endsWith('.so')) return 'frameworks';
   return 'other';
 }
@@ -245,21 +261,27 @@ List<SizeCause> _causes(SizeReport report) {
     final largest = perAbi.values.reduce((a, b) => a > b ? a : b);
     duplicateAtStake += total;
     duplicateSaving += total - largest;
-    duplicated.add('${entry.key} (${perAbi.length} copies, ${humanBytes(total)})');
+    duplicated
+        .add('${entry.key} (${perAbi.length} copies, ${humanBytes(total)})');
   }
   if (duplicateSaving > 0) {
     duplicated.sort((a, b) => b.length.compareTo(a.length));
-    final abiList = abiTotals.entries.map((e) => '${e.key} ${humanBytes(e.value)}').join(', ');
+    final abiList = abiTotals.entries
+        .map((e) => '${e.key} ${humanBytes(e.value)}')
+        .join(', ');
     causes.add(SizeCause(
       code: 'ABI001',
-      titleEn: 'The same native libraries are shipped in ${abiTotals.length} ABIs',
+      titleEn:
+          'The same native libraries are shipped in ${abiTotals.length} ABIs',
       titleAr: 'نفس المكتبات الأصلية متكررة في ${abiTotals.length} معماريات',
       atStakeBytes: duplicateAtStake,
       savingBytes: duplicateSaving,
       actionEn: 'dart run perf_doctor size --fix . --build --artifact this.apk',
       actionAr: 'dart run perf_doctor size --fix . --build --artifact this.apk',
-      detailEn: 'Per ABI: $abiList. Duplicated: ${duplicated.take(4).join('; ')}.',
-      detailAr: 'لكل معمارية: $abiList. المكرر: ${duplicated.take(4).join('; ')}.',
+      detailEn:
+          'Per ABI: $abiList. Duplicated: ${duplicated.take(4).join('; ')}.',
+      detailAr:
+          'لكل معمارية: $abiList. المكرر: ${duplicated.take(4).join('; ')}.',
     ));
   }
 
@@ -274,8 +296,10 @@ List<SizeCause> _causes(SizeReport report) {
       titleAr: 'مكتبات x86 موجودة في البناء',
       atStakeBytes: x86,
       savingBytes: x86,
-      actionEn: 'dart run perf_doctor size --fix . --build --target-platform android-arm64,android-arm',
-      actionAr: 'dart run perf_doctor size --fix . --build --target-platform android-arm64,android-arm',
+      actionEn:
+          'dart run perf_doctor size --fix . --build --target-platform android-arm64,android-arm',
+      actionAr:
+          'dart run perf_doctor size --fix . --build --target-platform android-arm64,android-arm',
       detailEn: 'Only emulators run x86; a phone never loads these bytes.',
       detailAr: 'المحاكي بس بيشغّل x86، الموبايل مش بيحمّل البايتات دي.',
     ));
@@ -292,13 +316,16 @@ List<SizeCause> _causes(SizeReport report) {
         titleAr: 'ملف التطبيق التنفيذي ${humanBytes(biggest.bytes)}',
         atStakeBytes: biggest.bytes,
         savingBytes: null,
-        actionEn: 'build with --obfuscate --split-debug-info, and strip symbols in Xcode '
+        actionEn:
+            'build with --obfuscate --split-debug-info, and strip symbols in Xcode '
             '(STRIP_INSTALLED_PRODUCT = YES)',
         actionAr: 'ابني بـ--obfuscate --split-debug-info، وشيل الرموز في Xcode '
             '(STRIP_INSTALLED_PRODUCT = YES)',
-        detailEn: '${biggest.path}. The saving depends on the symbols and architecture slices '
+        detailEn:
+            '${biggest.path}. The saving depends on the symbols and architecture slices '
             'in the build, so it is not claimed before a rebuild.',
-        detailAr: '${biggest.path}. المكسب بيعتمد على الرموز والمعماريات في البناء، فمش بنكتبه '
+        detailAr:
+            '${biggest.path}. المكسب بيعتمد على الرموز والمعماريات في البناء، فمش بنكتبه '
             'قبل إعادة البناء.',
       ));
     }
@@ -312,14 +339,19 @@ List<SizeCause> _causes(SizeReport report) {
         titleAr: 'الأطر (frameworks) واخدة ${humanBytes(frameworkBytes)}',
         atStakeBytes: frameworkBytes,
         savingBytes: null,
-        actionEn: 'check for unused pods and bitcode, and ship one architecture slice for the '
+        actionEn:
+            'check for unused pods and bitcode, and ship one architecture slice for the '
             'App Store',
-        actionAr: 'راجع الـpods غير المستخدمة والـbitcode، وانشر شريحة معمارية واحدة للـApp Store',
-        detailEn: 'Biggest: ${frameworks.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}.',
-        detailAr: 'الأكبر: ${frameworks.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}.',
+        actionAr:
+            'راجع الـpods غير المستخدمة والـbitcode، وانشر شريحة معمارية واحدة للـApp Store',
+        detailEn:
+            'Biggest: ${frameworks.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}.',
+        detailAr:
+            'الأكبر: ${frameworks.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}.',
       ));
     }
-    final assetCar = entries.where((e) => e.category == 'assets (Assets.car)').toList();
+    final assetCar =
+        entries.where((e) => e.category == 'assets (Assets.car)').toList();
     if (assetCar.isNotEmpty) {
       final bytes = assetCar.fold<int>(0, (sum, e) => sum + e.bytes);
       causes.add(SizeCause(
@@ -328,18 +360,24 @@ List<SizeCause> _causes(SizeReport report) {
         titleAr: 'الأصول المجمّعة (Assets.car) واخدة ${humanBytes(bytes)}',
         atStakeBytes: bytes,
         savingBytes: null,
-        actionEn: 'remove unused image sets in the asset catalog; Xcode cannot see unused ones',
-        actionAr: 'شيل مجموعات الصور غير المستخدمة من كتالوج الأصول؛ Xcode مش بيشوفها',
-        detailEn: 'Assets.car is opaque once compiled, so the saving is only known after a '
+        actionEn:
+            'remove unused image sets in the asset catalog; Xcode cannot see unused ones',
+        actionAr:
+            'شيل مجموعات الصور غير المستخدمة من كتالوج الأصول؛ Xcode مش بيشوفها',
+        detailEn:
+            'Assets.car is opaque once compiled, so the saving is only known after a '
             'rebuild.',
-        detailAr: 'Assets.car بيتجمّع ومش مقروء، فالمكسب بيتعرف بعد إعادة البناء.',
+        detailAr:
+            'Assets.car بيتجمّع ومش مقروء، فالمكسب بيتعرف بعد إعادة البناء.',
       ));
     }
   }
 
   // --- debug leftovers -----------------------------------------------------------
   final kernel = entries
-      .where((e) => e.path.endsWith('kernel_blob.bin') || e.path.endsWith('isolate_snapshot_data'))
+      .where((e) =>
+          e.path.endsWith('kernel_blob.bin') ||
+          e.path.endsWith('isolate_snapshot_data'))
       .fold<int>(0, (sum, e) => sum + e.bytes);
   if (kernel > 0) {
     causes.add(SizeCause(
@@ -350,14 +388,17 @@ List<SizeCause> _causes(SizeReport report) {
       savingBytes: kernel,
       actionEn: 'flutter build apk --release',
       actionAr: 'flutter build apk --release',
-      detailEn: 'Debug builds carry the kernel for hot reload. Release builds drop it entirely.',
-      detailAr: 'بناء الـdebug شايل الـkernel عشان الـhot reload. الـrelease بيشيله خالص.',
+      detailEn:
+          'Debug builds carry the kernel for hot reload. Release builds drop it entirely.',
+      detailAr:
+          'بناء الـdebug شايل الـkernel عشان الـhot reload. الـrelease بيشيله خالص.',
     ));
   }
 
   // --- images --------------------------------------------------------------------
   final images = entries
-      .where((e) => RegExp(r'\.(png|jpe?g|gif)$', caseSensitive: false).hasMatch(e.path))
+      .where((e) =>
+          RegExp(r'\.(png|jpe?g|gif)$', caseSensitive: false).hasMatch(e.path))
       .where((e) => e.path.contains('flutter_assets'))
       .toList()
     ..sort((a, b) => b.bytes.compareTo(a.bytes));
@@ -366,22 +407,27 @@ List<SizeCause> _causes(SizeReport report) {
   if (imageBytes > 0 && bigImages.isNotEmpty) {
     causes.add(SizeCause(
       code: 'ASSET001',
-      titleEn: 'Images: ${bigImages.length} file${bigImages.length == 1 ? '' : 's'} over 100 KB, ${humanBytes(imageBytes)} in total',
-      titleAr: 'الصور: ${bigImages.length} ملف فوق 100 كيلوبايت، ${humanBytes(imageBytes)} الإجمالي',
+      titleEn:
+          'Images: ${bigImages.length} file${bigImages.length == 1 ? '' : 's'} over 100 KB, ${humanBytes(imageBytes)} in total',
+      titleAr:
+          'الصور: ${bigImages.length} ملف فوق 100 كيلوبايت، ${humanBytes(imageBytes)} الإجمالي',
       atStakeBytes: imageBytes,
       savingBytes: null,
       actionEn: 'dart run perf_doctor size --fix <project> --write',
       actionAr: 'dart run perf_doctor size --fix <project> --write',
-      detailEn: 'Biggest: ${bigImages.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
+      detailEn:
+          'Biggest: ${bigImages.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
           'The saving is measured by --fix when it re-encodes them, not estimated here.',
-      detailAr: 'الأكبر: ${bigImages.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
+      detailAr:
+          'الأكبر: ${bigImages.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
           'المكسب بيتقاس لما --fix يعيد ترميزها، مش تقدير من هنا.',
     ));
   }
 
   // --- fonts ---------------------------------------------------------------------
   final fonts = entries
-      .where((e) => RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(e.path))
+      .where(
+          (e) => RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(e.path))
       .toList()
     ..sort((a, b) => b.bytes.compareTo(a.bytes));
   final fontBytes = fonts.fold<int>(0, (sum, e) => sum + e.bytes);
@@ -396,8 +442,10 @@ List<SizeCause> _causes(SizeReport report) {
       titleAr: 'الخطوط واخدة ${humanBytes(fontBytes)}',
       atStakeBytes: fontBytes,
       savingBytes: null,
-      actionEn: 'subset the app fonts to the glyphs you draw (pyftsubset, see the commands below)',
-      actionAr: 'اقتصر خطوط التطبيق على الحروف المستخدمة (pyftsubset، الأوامر تحت)',
+      actionEn:
+          'subset the app fonts to the glyphs you draw (pyftsubset, see the commands below)',
+      actionAr:
+          'اقتصر خطوط التطبيق على الحروف المستخدمة (pyftsubset، الأوامر تحت)',
       detailEn: appFonts == 0
           ? 'All of it is MaterialIcons, which a release build already shakes down to the icons '
               'the app draws. Nothing to subset by hand here.'
@@ -414,7 +462,8 @@ List<SizeCause> _causes(SizeReport report) {
 
   // --- model files ---------------------------------------------------------------
   final models = entries
-      .where((e) => RegExp(r'\.(onnx|tflite|pt|bin)$', caseSensitive: false).hasMatch(e.path))
+      .where((e) => RegExp(r'\.(onnx|tflite|pt|bin)$', caseSensitive: false)
+          .hasMatch(e.path))
       .where((e) => e.bytes > 2 * 1000 * 1000)
       .toList()
     ..sort((a, b) => b.bytes.compareTo(a.bytes));
@@ -422,15 +471,21 @@ List<SizeCause> _causes(SizeReport report) {
   if (modelBytes > 0) {
     causes.add(SizeCause(
       code: 'ASSET003',
-      titleEn: 'Model files: ${models.length} over 2 MB, ${humanBytes(modelBytes)} in total',
-      titleAr: 'ملفات الموديل: ${models.length} فوق 2 ميجا، ${humanBytes(modelBytes)} الإجمالي',
+      titleEn:
+          'Model files: ${models.length} over 2 MB, ${humanBytes(modelBytes)} in total',
+      titleAr:
+          'ملفات الموديل: ${models.length} فوق 2 ميجا، ${humanBytes(modelBytes)} الإجمالي',
       atStakeBytes: modelBytes,
       savingBytes: null,
-      actionEn: 'quantize to int8 (see the commands below); a float32 model usually loses most of its bytes',
-      actionAr: 'اعمل quantize لـint8 (الأوامر تحت)؛ موديل float32 غالباً بيفقد أغلب حجمه',
-      detailEn: 'Biggest: ${models.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
+      actionEn:
+          'quantize to int8 (see the commands below); a float32 model usually loses most of its bytes',
+      actionAr:
+          'اعمل quantize لـint8 (الأوامر تحت)؛ موديل float32 غالباً بيفقد أغلب حجمه',
+      detailEn:
+          'Biggest: ${models.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
           'Quantization changes accuracy, so it is a change to test, not a cleanup.',
-      detailAr: 'الأكبر: ${models.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
+      detailAr:
+          'الأكبر: ${models.take(3).map((e) => '${e.path.split('/').last} ${humanBytes(e.bytes)}').join(', ')}. '
           'الـquantization بيغيّر الدقة، فهو تغيير محتاج اختبار.',
     ));
   }
@@ -467,8 +522,11 @@ String renderSizeReport(SizeReport report, {required bool arabic}) {
         final c = report.causes[i];
         final saving = c.savingBytes != null
             ? humanBytes(c.savingBytes!)
-            : (c.code == 'ASSET001' ? 'بيتقاس بـ--fix' : 'مش بنكتبه قبل القياس');
-        b.writeln('| ${i + 1} | ${c.titleAr} | ${humanBytes(c.atStakeBytes)} | $saving | `${c.actionAr}` |');
+            : (c.code == 'ASSET001'
+                ? 'بيتقاس بـ--fix'
+                : 'مش بنكتبه قبل القياس');
+        b.writeln(
+            '| ${i + 1} | ${c.titleAr} | ${humanBytes(c.atStakeBytes)} | $saving | `${c.actionAr}` |');
       }
       b.writeln();
       if (report.knownSaving > 0) {
@@ -505,7 +563,8 @@ String renderSizeReport(SizeReport report, {required bool arabic}) {
     b.writeln();
     b.writeln('- File: `${p.basename(report.path)}`');
     b.writeln('- On disk: ${humanBytes(report.totalBytes)} (compressed zip)');
-    b.writeln('- Content before compression: ${humanBytes(report.contentBytes)} - '
+    b.writeln(
+        '- Content before compression: ${humanBytes(report.contentBytes)} - '
         'the shares below are of this, so they add up to 100%');
     b.writeln('- $unitsNoteEn');
     b.writeln();
@@ -521,8 +580,11 @@ String renderSizeReport(SizeReport report, {required bool arabic}) {
         final c = report.causes[i];
         final saving = c.savingBytes != null
             ? humanBytes(c.savingBytes!)
-            : (c.code == 'ASSET001' ? 'measured by --fix' : 'not claimed before it is built');
-        b.writeln('| ${i + 1} | ${c.titleEn} | ${humanBytes(c.atStakeBytes)} | $saving | `${c.actionEn}` |');
+            : (c.code == 'ASSET001'
+                ? 'measured by --fix'
+                : 'not claimed before it is built');
+        b.writeln(
+            '| ${i + 1} | ${c.titleEn} | ${humanBytes(c.atStakeBytes)} | $saving | `${c.actionEn}` |');
       }
       b.writeln();
       if (report.knownSaving > 0) {
@@ -572,15 +634,18 @@ Map<String, Object?> sizeJson(SizeReport report) => {
       'contentBytes': report.contentBytes,
       'byCategory': report.byCategory,
       'categories': [
-        for (final e in (report.byCategory.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value))))
+        for (final e
+            in (report.byCategory.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value))))
           {
             'key': e.key,
             'label': Loc(e.key, categoryLabelAr(e.key)).toJson(),
             'bytes': e.value,
           }
       ],
-      'top': [for (final e in report.top()) {'path': e.path, 'bytes': e.bytes}],
+      'top': [
+        for (final e in report.top()) {'path': e.path, 'bytes': e.bytes}
+      ],
       'causes': [
         for (final c in report.causes)
           {
@@ -648,8 +713,10 @@ Report compareArtifacts(String beforePath, String afterPath) {
     final top = familyTop[f];
     if (top == null || e.value > top.value) familyTop[f] = e;
   }
-  final familyList = byFamily.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-  final entryList = grew.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  final familyList = byFamily.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  final entryList = grew.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
 
   final totalDelta = after.totalBytes - before.totalBytes;
   final findings = <Finding>[];
@@ -663,27 +730,25 @@ Report compareArtifacts(String beforePath, String afterPath) {
       location: Location(file: f.key, line: 0),
       recommendation: Loc(
           'This family grew by ${humanBytes(f.value)}; the largest single entry is '
-          '`${top.key}` at +${humanBytes(top.value)}. Check what was added there before '
-          'looking at anything smaller.',
+              '`${top.key}` at +${humanBytes(top.value)}. Check what was added there before '
+              'looking at anything smaller.',
           'العائلة دي كبرت ${humanBytes(f.value)}؛ أكبر ملف جوّاها `${top.key}` بزيادة '
-          '${humanBytes(top.value)}. شوف اللي اتضاف هناك قبل أي حاجة أصغر.'),
+              '${humanBytes(top.value)}. شوف اللي اتضاف هناك قبل أي حاجة أصغر.'),
       evidence: {
         'title': Loc('Grew: ${f.key}', 'كبر: ${f.key}'),
         'detail': Loc(
             '${humanBytes(f.value)} more than the previous build, across '
-            '${grew.keys.where((k) => familyOf(k) == f.key).length} '
-            '${grew.keys.where((k) => familyOf(k) == f.key).length == 1 ? 'entry' : 'entries'}',
+                '${grew.keys.where((k) => familyOf(k) == f.key).length} '
+                '${grew.keys.where((k) => familyOf(k) == f.key).length == 1 ? 'entry' : 'entries'}',
             '${humanBytes(f.value)} أكتر من البناء اللي قبله، على '
-            '${grew.keys.where((k) => familyOf(k) == f.key).length} ملف'),
+                '${grew.keys.where((k) => familyOf(k) == f.key).length} ملف'),
       },
     ));
   }
 
   String table({required bool arabic}) {
     final b = StringBuffer();
-    b.writeln(arabic
-        ? '| العائلة | الزيادة |'
-        : '| Family | Growth |');
+    b.writeln(arabic ? '| العائلة | الزيادة |' : '| Family | Growth |');
     b.writeln('|---|---|');
     for (final f in familyList.take(12)) {
       b.writeln('| ${f.key} | +${humanBytes(f.value)} |');
@@ -695,7 +760,8 @@ Report compareArtifacts(String beforePath, String afterPath) {
       b.writeln('| `${e.key}` | +${humanBytes(e.value)} |');
     }
     if (removed.isNotEmpty) {
-      final gone = removed.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      final gone = removed.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
       b.writeln();
       b.writeln(arabic ? '| اتشال | الحجم |' : '| Removed | Size |');
       b.writeln('|---|---|');
@@ -736,8 +802,7 @@ Report compareArtifacts(String beforePath, String afterPath) {
       'addedEntries': added.length,
       'removedEntries': removed.length,
       'families': [
-        for (final f in familyList.take(12))
-          {'family': f.key, 'bytes': f.value}
+        for (final f in familyList.take(12)) {'family': f.key, 'bytes': f.value}
       ],
       'entries': [
         for (final e in entryList.take(20)) {'path': e.key, 'bytes': e.value}

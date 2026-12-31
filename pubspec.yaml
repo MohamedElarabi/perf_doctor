@@ -1,10 +1,8 @@
 name: perf_doctor
 description: >-
-  Finds and fixes Flutter performance problems: leaked controllers and listeners,
-  full-size image decodes, unbounded caches, rebuild and build-time waste, and
-  release settings that bloat the app. Measures a running profile build over the
-  Dart VM service, applies the fixes, and reports the before and after numbers.
-version: 0.1.0
+  Finds, fixes and proves Flutter performance problems: leaked controllers, full-size image
+  decodes, unbounded caches, jank, memory growth and install size, with before and after.
+version: 0.1.1
 repository: https://github.com/MohamedElarabi/perf_doctor
 issue_tracker: https://github.com/MohamedElarabi/perf_doctor/issues
 topics:
@@ -17,9 +15,9 @@ environment:
   sdk: ^3.6.0
 dependencies:
   analyzer: ">=7.0.0 <9.0.0"
-  archive: ^3.6.0
+  archive: ^4.0.0
   crypto: ^3.0.3
-  image: ^4.2.0
+  image: ^4.15.0
   args: ^2.5.0
   path: ^1.9.0
   yaml: ^3.1.2

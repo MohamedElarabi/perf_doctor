@@ -101,7 +101,8 @@ class PrComment {
 
   void _scanSection(StringBuffer b) {
     if (scan == null) {
-      b.writeln('**Static scan: not measured.** This run produced no scan output.');
+      b.writeln(
+          '**Static scan: not measured.** This run produced no scan output.');
       b.writeln();
       return;
     }
@@ -110,19 +111,25 @@ class PrComment {
     final high = findings.where((f) => f['severity'] == 'high').length;
     final medium = findings.where((f) => f['severity'] == 'medium').length;
     final low = findings.where((f) => f['severity'] == 'low').length;
-    final auto = findings.where((f) => f['autoFixable'] == true || f['fixable'] == true).length;
+    final auto = findings
+        .where((f) => f['autoFixable'] == true || f['fixable'] == true)
+        .length;
     if (findings.isEmpty) {
-      b.writeln('**Static scan:** no findings in ${files ?? 'the scanned'} files.');
+      b.writeln(
+          '**Static scan:** no findings in ${files ?? 'the scanned'} files.');
       b.writeln();
       return;
     }
-    b.writeln('**Static scan:** ${findings.length} finding(s) in ${files ?? '?'} files '
+    b.writeln(
+        '**Static scan:** ${findings.length} finding(s) in ${files ?? '?'} files '
         '· $high high · $medium medium · $low low'
         '${auto > 0 ? ' · $auto can be fixed automatically' : ''}');
     b.writeln();
 
-    final shown = [...findings.where((f) => f['severity'] == 'high'), ...findings]
-        .fold<List<Map<String, Object?>>>(<Map<String, Object?>>[], (acc, f) {
+    final shown = [
+      ...findings.where((f) => f['severity'] == 'high'),
+      ...findings
+    ].fold<List<Map<String, Object?>>>(<Map<String, Object?>>[], (acc, f) {
       if (acc.length >= 6) return acc;
       if (!acc.contains(f)) acc.add(f);
       return acc;
@@ -133,8 +140,11 @@ class PrComment {
       final loc = f['location'];
       final where = loc is Map ? '${loc['file']}:${loc['line']}' : '-';
       final title = f['title'];
-      final text = title is Map ? title['en'] : (f['message'] is Map ? (f['message'] as Map)['en'] : '');
-      b.writeln('| `$where` | ${f['id'] ?? ''} | ${_short(text?.toString() ?? '')} |');
+      final text = title is Map
+          ? title['en']
+          : (f['message'] is Map ? (f['message'] as Map)['en'] : '');
+      b.writeln(
+          '| `$where` | ${f['id'] ?? ''} | ${_short(text?.toString() ?? '')} |');
     }
     if (findings.length > shown.length) {
       b.writeln();
@@ -145,7 +155,8 @@ class PrComment {
 
   void _baselineSection(StringBuffer b) {
     if (scan == null) {
-      b.writeln('**Against the baseline: not measured.** There was no scan to compare.');
+      b.writeln(
+          '**Against the baseline: not measured.** There was no scan to compare.');
       b.writeln();
       return;
     }
@@ -164,7 +175,8 @@ class PrComment {
       b.writeln();
       return;
     }
-    final added = rows.fold<int>(0, (s, r) => s + ((r['after'] as num) - (r['before'] as num)).toInt());
+    final added = rows.fold<int>(
+        0, (s, r) => s + ((r['after'] as num) - (r['before'] as num)).toInt());
     b.writeln('**Against the baseline: ${rows.length} rule(s) got worse, '
         '+$added finding(s).**');
     b.writeln();
@@ -178,7 +190,8 @@ class PrComment {
 
   void _sizeSection(StringBuffer b) {
     if (sizeCompare == null) {
-      b.writeln('**Install size: not measured.** No two artifacts were compared. To turn this '
+      b.writeln(
+          '**Install size: not measured.** No two artifacts were compared. To turn this '
           'on, build the base branch and this branch and pass both to '
           '`size --compare old.apk:new.apk`.');
       b.writeln();
@@ -186,13 +199,15 @@ class PrComment {
     }
     final delta = sizeCompare!['deltaBytes'];
     if (delta is! num) {
-      b.writeln('**Install size: not measured.** The comparison produced no delta.');
+      b.writeln(
+          '**Install size: not measured.** The comparison produced no delta.');
       b.writeln();
       return;
     }
     final before = sizeCompare!['beforeBytes'];
     final sign = delta >= 0 ? '+' : '-';
-    b.writeln('**Install size:** ${_bytes(before)} -> ${_bytes(sizeCompare!['afterBytes'])} '
+    b.writeln(
+        '**Install size:** ${_bytes(before)} -> ${_bytes(sizeCompare!['afterBytes'])} '
         '($sign${_bytes(delta.abs())}, ${_percent(delta, before)})');
     final families = sizeCompare!['families'];
     if (families is List && families.isNotEmpty) {
@@ -209,7 +224,8 @@ class PrComment {
   void _budgetSection(StringBuffer b) {
     final budget = Budget.read(root);
     if (budget == null || budget.isEmpty) {
-      b.writeln('**Budgets: none set.** No `.perf_doctor/budget` file, so nothing is gated. '
+      b.writeln(
+          '**Budgets: none set.** No `.perf_doctor/budget` file, so nothing is gated. '
           '`perf_doctor budget set p95FrameMs 16` turns this on.');
       b.writeln();
       return;
@@ -230,14 +246,18 @@ class PrComment {
     b.writeln('| Metric | Budget | Measured | Result |');
     b.writeln('|---|---|---|---|');
     for (final c in checks) {
-      final measured = c.measured ? '${_trim(c.actual!)} ${c.unit}' : 'not measured';
-      final result = !c.measured ? 'unknown' : (c.ok ? 'within budget' : 'over budget');
-      b.writeln('| ${c.metric} | ${_trim(c.limit)} ${c.unit} | $measured | $result |');
+      final measured =
+          c.measured ? '${_trim(c.actual!)} ${c.unit}' : 'not measured';
+      final result =
+          !c.measured ? 'unknown' : (c.ok ? 'within budget' : 'over budget');
+      b.writeln(
+          '| ${c.metric} | ${_trim(c.limit)} ${c.unit} | $measured | $result |');
     }
     final unknown = checks.where((c) => !c.measured).length;
     if (unknown > 0) {
       b.writeln();
-      b.writeln('_$unknown budget(s) had nothing to measure against in this run. '
+      b.writeln(
+          '_$unknown budget(s) had nothing to measure against in this run. '
           'Unknown is not a pass._');
     }
     b.writeln();
@@ -255,7 +275,8 @@ class PrComment {
     }
     if (startup != null) {
       final ms = startup!['totalMs'] ?? startup!['startupMs'];
-      b.writeln('**Startup:** ${ms is num ? '${_trim(ms)} ms' : 'not measured'}');
+      b.writeln(
+          '**Startup:** ${ms is num ? '${_trim(ms)} ms' : 'not measured'}');
       b.writeln();
     }
   }
@@ -263,10 +284,13 @@ class PrComment {
   void _fixSection(StringBuffer b) {
     final command = fixCommand;
     if (command == null || command.isEmpty) return;
-    final auto = _findings.where((f) => f['autoFixable'] == true || f['fixable'] == true).length;
+    final auto = _findings
+        .where((f) => f['autoFixable'] == true || f['fixable'] == true)
+        .length;
     if (auto == 0) return;
     b.writeln('```bash');
-    b.writeln('# $auto of these can be fixed automatically; review the diff, then re-run');
+    b.writeln(
+        '# $auto of these can be fixed automatically; review the diff, then re-run');
     b.writeln(command);
     b.writeln('```');
     b.writeln();
@@ -283,7 +307,8 @@ class PrComment {
     ];
     if (missing.isEmpty) return;
     b.writeln();
-    b.writeln('<sub>Not measured in this run: ${missing.join(', ')}. A metric that did not '
+    b.writeln(
+        '<sub>Not measured in this run: ${missing.join(', ')}. A metric that did not '
         'run is reported as not measured, never as a pass.</sub>');
   }
 

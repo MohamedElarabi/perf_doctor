@@ -49,15 +49,18 @@ Future<void> fetch() async {
   await http.get(Uri.parse('https://example.com/x'));
 }
 ''');
-      final before = File(p.join(root.path, 'lib', 'api.dart')).readAsStringSync();
+      final before =
+          File(p.join(root.path, 'lib', 'api.dart')).readAsStringSync();
       final scan = await scanProject(root.path);
       final written = writePatches(buildPatches(scan, root.path), root.path);
-      final after = File(p.join(root.path, 'lib', 'api.dart')).readAsStringSync();
+      final after =
+          File(p.join(root.path, 'lib', 'api.dart')).readAsStringSync();
       expect(after, before);
       for (final path in written) {
         final text = File(path).readAsStringSync();
         expect(text, startsWith('# perf_doctor proposal, not applied'));
-        expect(text, endsWith('\n'), reason: 'git apply rejects a diff with no final newline');
+        expect(text, endsWith('\n'),
+            reason: 'git apply rejects a diff with no final newline');
         expect(text, contains('@@ -'));
       }
     });
@@ -83,7 +86,10 @@ Future<void> fetch() async {
               'severity': 'high',
               'autoFixable': true,
               'location': {'file': 'lib/a.dart', 'line': 4},
-              'title': {'en': 'Controller is created but never disposed', 'ar': 'x'},
+              'title': {
+                'en': 'Controller is created but never disposed',
+                'ar': 'x'
+              },
             },
             {
               'id': 'PERF001',
@@ -103,7 +109,8 @@ Future<void> fetch() async {
     });
 
     test('a missing baseline is not a clean result', () {
-      final comment = PrComment(root: Directory.systemTemp.path, scan: {'findings': []});
+      final comment =
+          PrComment(root: Directory.systemTemp.path, scan: {'findings': []});
       final text = comment.render();
       expect(text, contains('Against the baseline: not measured'));
       expect(text, contains('not compared'));
@@ -113,7 +120,8 @@ Future<void> fetch() async {
   group('location', () {
     test('a finding with no line prints as the name, not name:0', () {
       expect(const Location(file: 'libapp.so', line: 0).address, 'libapp.so');
-      expect(const Location(file: 'lib/a.dart', line: 7).address, 'lib/a.dart:7');
+      expect(
+          const Location(file: 'lib/a.dart', line: 7).address, 'lib/a.dart:7');
     });
   });
 }

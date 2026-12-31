@@ -42,7 +42,9 @@ class CrashEntry {
       stack.addAll(rawStack.split('\n').where((l) => l.trim().isNotEmpty));
     }
     return CrashEntry(
-      message: json['message']?.toString() ?? json['reason']?.toString() ?? 'crash #$index',
+      message: json['message']?.toString() ??
+          json['reason']?.toString() ??
+          'crash #$index',
       screen: json['screen']?.toString() ?? '',
       stack: stack,
       count: (json['count'] as num?)?.toInt() ?? 1,
@@ -80,9 +82,9 @@ class Correlation {
   if (crashes.isEmpty) {
     notes.add(const Loc(
       'No crash reports were supplied, so nothing was correlated. Pass --crashes with a JSON '
-      'list of {message, screen, stack, count}.',
+          'list of {message, screen, stack, count}.',
       'مفيش تقارير كراش اتقدمت، فمفيش حاجة اترابطت. مرّر --crashes بملف JSON فيه '
-      '{message, screen, stack, count}.',
+          '{message, screen, stack, count}.',
     ));
     return (matches: matches, notes: notes);
   }
@@ -101,7 +103,8 @@ class Correlation {
             crash.screen != finding.screen) {
           continue;
         }
-        matches.add(Correlation(crash: crash, finding: finding, matchedFrame: frame));
+        matches.add(
+            Correlation(crash: crash, finding: finding, matchedFrame: frame));
         break;
       }
     }
@@ -109,9 +112,9 @@ class Correlation {
   if (matches.isEmpty) {
     notes.add(const Loc(
       'No finding shares a file with a crash frame. That is a result, not a failure: the crash '
-      'stack points somewhere the static rules do not look.',
+          'stack points somewhere the static rules do not look.',
       'مفيش نتيجة بتشترك في ملف مع فريم من الكراش. دي نتيجة مش فشل: الـstack بيشاور على حاجة '
-      'القواعد الثابتة مش بتبص عليها.',
+          'القواعد الثابتة مش بتبص عليها.',
     ));
   }
   return (matches: matches, notes: notes);
@@ -138,10 +141,10 @@ Report crashReport({
       screen: match.crash.screen.isEmpty ? null : match.crash.screen,
       recommendation: Loc(
         'A crash stack names this file, and the scanner already flagged ${match.finding.id} here. '
-        'That is a lead, not a diagnosis: the frame proves the code ran, not that this line '
-        'caused the crash.',
+            'That is a lead, not a diagnosis: the frame proves the code ran, not that this line '
+            'caused the crash.',
         'الـstack بيسمّي الملف ده، والماسح كان لقى ${match.finding.id} هنا. دي خيط مش تشخيص: '
-        'الفريم بيثبت إن الكود اشتغل، مش إن السطر ده سبب الكراش.',
+            'الفريم بيثبت إن الكود اشتغل، مش إن السطر ده سبب الكراش.',
       ),
       evidence: {
         'title': Loc('Finding in a crash stack', 'نتيجة جوه stack كراش'),
@@ -150,18 +153,21 @@ Report crashReport({
     ));
   }
 
-  final top = byScreen.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  final top = byScreen.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
 
   return Report(
     command: 'crashes',
     titleEn: 'Crashes and findings',
     titleAr: 'الكراشات والنتايج',
     summary: [
-      Loc('Crash reports: ${crashes.length} · total occurrences: '
+      Loc(
+          'Crash reports: ${crashes.length} · total occurrences: '
               '${crashes.fold<int>(0, (s, c) => s + c.count)}',
           'تقارير الكراش: ${crashes.length} · إجمالي المرات: '
               '${crashes.fold<int>(0, (s, c) => s + c.count)}'),
-      Loc('Correlated findings: ${matches.length}', 'نتايج اترابطت: ${matches.length}'),
+      Loc('Correlated findings: ${matches.length}',
+          'نتايج اترابطت: ${matches.length}'),
     ],
     findings: findings,
     notes: notes,
@@ -198,12 +204,15 @@ List<CrashEntry> readCrashes(String path) {
   final json = jsonDecode(File(path).readAsStringSync());
   final list = json is Map ? (json['crashes'] ?? json['issues']) : json;
   if (list is! List) {
-    throw FormatException('$path has no crash list. Expected a JSON array, or {"crashes": [...]}.');
+    throw FormatException(
+        '$path has no crash list. Expected a JSON array, or {"crashes": [...]}.');
   }
   final out = <CrashEntry>[];
   for (var i = 0; i < list.length; i++) {
     final item = list[i];
-    if (item is Map) out.add(CrashEntry.fromJson(item.cast<String, Object?>(), i));
+    if (item is Map) {
+      out.add(CrashEntry.fromJson(item.cast<String, Object?>(), i));
+    }
   }
   return out;
 }

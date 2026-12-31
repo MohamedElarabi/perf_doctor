@@ -75,7 +75,8 @@ class Fixer {
         .where((i) => i.fixable && (only == null || only.contains(i.rule.code)))
         .toList();
     final skipped = scan.issues
-        .where((i) => !i.fixable && (only == null || only.contains(i.rule.code)))
+        .where(
+            (i) => !i.fixable && (only == null || only.contains(i.rule.code)))
         .toList();
 
     final byFile = <String, List<Issue>>{};
@@ -109,7 +110,8 @@ class Fixer {
       var cursor = before.length + 1;
       for (final e in edits) {
         if (e.edit.end > cursor) {
-          notes.add(Loc('$rel:${e.issue.line}: two fixes touched the same characters; kept the first',
+          notes.add(Loc(
+              '$rel:${e.issue.line}: two fixes touched the same characters; kept the first',
               '$rel:${e.issue.line}: إصلاحين لمسوا نفس الحروف؛ اتحفظ بالأول'));
           continue;
         }
@@ -119,7 +121,8 @@ class Fixer {
 
       var after = before;
       for (final e in accepted) {
-        after = after.replaceRange(e.edit.offset, e.edit.end, e.edit.replacement);
+        after =
+            after.replaceRange(e.edit.offset, e.edit.end, e.edit.replacement);
       }
       if (after == before) continue;
 
@@ -154,7 +157,8 @@ class Fixer {
       target.parent.createSync(recursive: true);
       target.writeAsBytesSync(utf8.encode(c.before));
     }
-    File(p.join(backupDir, 'manifest.json')).writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
+    File(p.join(backupDir, 'manifest.json'))
+        .writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
       'createdAt': DateTime.now().toIso8601String(),
       'root': root,
       'files': changes.map((c) => {'path': c.path, 'rules': c.rules}).toList(),
@@ -178,7 +182,8 @@ class Fixer {
       _restoreFrom(backupDir, changes);
       notes.addAll(syntaxErrors);
       if (analyzerWorse) {
-        notes.add(Loc('dart analyze reported more errors after the fixes; every change was rolled back.',
+        notes.add(Loc(
+            'dart analyze reported more errors after the fixes; every change was rolled back.',
             'dart analyze طلّع أخطاء أكتر بعد الإصلاحات؛ كل التغييرات اترجعت.'));
       }
       return ApplyResult(
@@ -205,7 +210,8 @@ class Fixer {
   List<Loc> _syntaxErrors(List<FileChange> changes) {
     final errors = <Loc>[];
     for (final c in changes) {
-      final parsed = parseString(content: c.after, path: c.path, throwIfDiagnostics: false);
+      final parsed = parseString(
+          content: c.after, path: c.path, throwIfDiagnostics: false);
       if (parsed.errors.isNotEmpty) {
         final first = parsed.errors.first;
         errors.add(Loc(
@@ -251,7 +257,6 @@ class Fixer {
       }
     }
   }
-
 }
 
 /// Restores the newest backup. Returns the backup path, or null when there is
@@ -273,7 +278,8 @@ String _stamp() {
 /// Copies the given files into a new backup folder under `.perf_doctor/`, so
 /// `perf_doctor undo` restores them. Used by the fixers that rewrite binaries,
 /// where the text backup path does not apply. Returns the backup folder.
-String backupFiles(String root, List<String> relativePaths, {String reason = 'fix'}) {
+String backupFiles(String root, List<String> relativePaths,
+    {String reason = 'fix'}) {
   final stamp = _stamp();
   final backupDir = p.join(root, '.perf_doctor', 'backup-$stamp');
   Directory(backupDir).createSync(recursive: true);
@@ -290,8 +296,8 @@ String backupFiles(String root, List<String> relativePaths, {String reason = 'fi
       'originalHash': sha256.convert(bytes).toString(),
     });
   }
-  File(p.join(backupDir, 'manifest.json')).writeAsStringSync(
-      const JsonEncoder.withIndent('  ').convert({
+  File(p.join(backupDir, 'manifest.json'))
+      .writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
     'createdAt': DateTime.now().toIso8601String(),
     'root': root,
     'reason': reason,
@@ -319,17 +325,21 @@ class UndoResult {
 
 /// Records the hash of each file as it was just written, so `undo` can tell
 /// whether the file has been touched since. Called by every fixer after writing.
-void recordWrittenHashes(String backupDir, String root, List<String> relativePaths) {
+void recordWrittenHashes(
+    String backupDir, String root, List<String> relativePaths) {
   final manifest = File(p.join(backupDir, 'manifest.json'));
   if (!manifest.existsSync()) return;
   Map<String, Object?> data;
   try {
-    data = (jsonDecode(manifest.readAsStringSync()) as Map).cast<String, Object?>();
+    data = (jsonDecode(manifest.readAsStringSync()) as Map)
+        .cast<String, Object?>();
   } catch (_) {
     return;
   }
   final files = (data['files'] as List? ?? const []).whereType<Map>().toList();
-  final hashes = {for (final f in files) f['path'] as String?: f['writtenHash'] as String?};
+  final hashes = {
+    for (final f in files) f['path'] as String?: f['writtenHash'] as String?
+  };
   for (final rel in relativePaths) {
     final hash = hashFile(p.join(root, rel));
     if (hash.isEmpty) continue;
@@ -349,7 +359,11 @@ void recordWrittenHashes(String backupDir, String root, List<String> relativePat
 UndoResult undoLast(String root) {
   final base = Directory(p.join(root, '.perf_doctor'));
   if (!base.existsSync()) {
-    return UndoResult(restoredFrom: null, restored: false, conflicts: const [], missingBackup: true);
+    return UndoResult(
+        restoredFrom: null,
+        restored: false,
+        conflicts: const [],
+        missingBackup: true);
   }
   final backups = base
       .listSync()
@@ -358,12 +372,20 @@ UndoResult undoLast(String root) {
       .toList()
     ..sort((a, b) => b.path.compareTo(a.path));
   if (backups.isEmpty) {
-    return UndoResult(restoredFrom: null, restored: false, conflicts: const [], missingBackup: true);
+    return UndoResult(
+        restoredFrom: null,
+        restored: false,
+        conflicts: const [],
+        missingBackup: true);
   }
   final newest = backups.first;
   final filesDir = Directory(p.join(newest.path, 'files'));
   if (!filesDir.existsSync()) {
-    return UndoResult(restoredFrom: newest.path, restored: false, conflicts: const [], missingBackup: true);
+    return UndoResult(
+        restoredFrom: newest.path,
+        restored: false,
+        conflicts: const [],
+        missingBackup: true);
   }
 
   // A manifest with writtenHash entries is checked; an older backup without
@@ -372,7 +394,8 @@ UndoResult undoLast(String root) {
   final conflicts = <String>[];
   for (final entity in filesDir.listSync(recursive: true)) {
     if (entity is! File) continue;
-    final rel = p.relative(entity.path, from: filesDir.path).replaceAll(r'\', '/');
+    final rel =
+        p.relative(entity.path, from: filesDir.path).replaceAll(r'\', '/');
     final expected = written[rel];
     if (expected == null) continue;
     final current = hashFile(p.join(root, rel));
@@ -395,14 +418,19 @@ UndoResult undoLast(String root) {
     target.writeAsBytesSync(entity.readAsBytesSync());
   }
   Directory(newest.path).deleteSync(recursive: true);
-  return UndoResult(restoredFrom: newest.path, restored: true, conflicts: const [], missingBackup: false);
+  return UndoResult(
+      restoredFrom: newest.path,
+      restored: true,
+      conflicts: const [],
+      missingBackup: false);
 }
 
 Map<String, String> _writtenHashes(String backupDir) {
   final manifest = File(p.join(backupDir, 'manifest.json'));
   if (!manifest.existsSync()) return const {};
   try {
-    final data = (jsonDecode(manifest.readAsStringSync()) as Map).cast<String, Object?>();
+    final data = (jsonDecode(manifest.readAsStringSync()) as Map)
+        .cast<String, Object?>();
     final out = <String, String>{};
     for (final f in (data['files'] as List? ?? const []).whereType<Map>()) {
       final path = f['path'] as String?;

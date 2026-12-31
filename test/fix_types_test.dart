@@ -37,10 +37,12 @@ class _OrdersPageState extends State<OrdersPage> {
 }
 ''';
 
-Issue _first(List<Issue> issues, String code) => issues.firstWhere((i) => i.rule.code == code);
+Issue _first(List<Issue> issues, String code) =>
+    issues.firstWhere((i) => i.rule.code == code);
 
 void main() {
-  final issues = analyzeSource(relPath: 'lib/orders_page.dart', source: _screen);
+  final issues =
+      analyzeSource(relPath: 'lib/orders_page.dart', source: _screen);
 
   test('removeListener is carried by the dispose() that MEM001 creates', () {
     // This class has no dispose() yet, so the removal travels with the override
@@ -71,14 +73,16 @@ class _A extends State<_A> {
     final local = analyzeSource(relPath: 'lib/a.dart', source: source);
     final listener = _first(local, 'MEM002');
     expect(listener.fixable, isTrue);
-    expect(listener.fix!.edits.single.replacement, contains('filter.removeListener(_onFilterChanged);'));
+    expect(listener.fix!.edits.single.replacement,
+        contains('filter.removeListener(_onFilterChanged);'));
   });
 
   test('a growing cache gets a bound after each write', () {
     final fix = _first(issues, 'MEM004').fix;
     expect(fix, isNotNull);
     final text = fix!.edits.map((e) => e.replacement).join();
-    expect(text, contains('if (recent.length > 500) recent.remove(recent.keys.first);'));
+    expect(text,
+        contains('if (recent.length > 500) recent.remove(recent.keys.first);'));
   });
 
   test('shrinkWrap is removed only where the parent bounds the height', () {
@@ -98,7 +102,8 @@ class _A extends State<_A> {
     expect(replacement, isNot(contains('Opacity')));
   });
 
-  test('the class gets one dispose carrying both the close and the removal', () {
+  test('the class gets one dispose carrying both the close and the removal',
+      () {
     final fix = _first(issues, 'MEM001').fix;
     expect(fix, isNotNull);
     final text = fix!.edits.map((e) => e.replacement).join();

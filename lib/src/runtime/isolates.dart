@@ -94,16 +94,16 @@ Future<({List<IsolateSnapshot> isolates, List<Loc> notes})> readIsolates(
   if (out.where((i) => i.kind == 'background').isEmpty) {
     notes.add(const Loc(
         'No background isolate is running. Every frame in this app is drawn by the main '
-        'isolate, and any work on it is work the user waits for.',
+            'isolate, and any work on it is work the user waits for.',
         'مفيش isolate خلفي شغال. كل فريم في التطبيق ده بيترسم على الـmain isolate، وأي شغل '
-        'عليه المستخدم بيستناه.'));
+            'عليه المستخدم بيستناه.'));
   }
   return (isolates: out, notes: notes);
 }
 
 /// Finds where the project spawns isolates and where it does heavy work inline.
-({List<IsolateSourceUse> uses, List<IsolateSourceUse> inlineWork}) readIsolateSource(
-    String root) {
+({List<IsolateSourceUse> uses, List<IsolateSourceUse> inlineWork})
+    readIsolateSource(String root) {
   final uses = <IsolateSourceUse>[];
   final inline = <IsolateSourceUse>[];
   final dir = Directory('$root/lib');
@@ -126,7 +126,9 @@ Future<({List<IsolateSnapshot> isolates, List<Loc> notes})> readIsolates(
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
       if (line.contains('Widget build(')) inBuild = true;
-      if (inBuild && line.trim() == '}' && !line.startsWith('    ')) inBuild = false;
+      if (inBuild && line.trim() == '}' && !line.startsWith('    ')) {
+        inBuild = false;
+      }
       for (final entry in patterns.entries) {
         if (entry.value.hasMatch(line)) {
           uses.add(IsolateSourceUse(
@@ -168,13 +170,14 @@ Report isolateReport({
       location: Location(file: use.file, line: use.line),
       recommendation: const Loc(
         'This runs on the main isolate while the frame is being built. If it is not '
-        'microseconds of work, it belongs in a background isolate: Isolate.run for a one-off, '
-        'a long-lived worker for a stream of jobs.',
+            'microseconds of work, it belongs in a background isolate: Isolate.run for a one-off, '
+            'a long-lived worker for a stream of jobs.',
         'ده بيشتغل على الـmain isolate والفريم بيتبني. لو مش شغل ميكروثانية، مكانه isolate '
-        'خلفي: Isolate.run لحاجة مرة واحدة، أو worker دائم لسلسلة شغل.',
+            'خلفي: Isolate.run لحاجة مرة واحدة، أو worker دائم لسلسلة شغل.',
       ),
       evidence: {
-        'title': Loc('Work in build: ${use.pattern}', 'شغل جوه build: ${use.pattern}'),
+        'title': Loc(
+            'Work in build: ${use.pattern}', 'شغل جوه build: ${use.pattern}'),
         'detail': Loc(use.snippet, use.snippet),
       },
     ));
@@ -190,9 +193,9 @@ Report isolateReport({
         location: Location(file: use.file, line: use.line),
         recommendation: const Loc(
           'An isolate is spawned inside a loop. Each one costs a thread and a copy of what it '
-          'closes over; a pool of one or two workers is almost always the right shape.',
+              'closes over; a pool of one or two workers is almost always the right shape.',
           'بيتعمل isolate جوه loop. كل واحد بيكلف thread ونسخة من اللي بيقفله؛ العادة الصح '
-          'worker أو اتنين بس.',
+              'worker أو اتنين بس.',
         ),
         evidence: {
           'title': Loc('Spawn in a loop', 'spawn جوه loop'),
@@ -211,7 +214,8 @@ Report isolateReport({
     titleAr: 'الـisolates',
     root: root,
     summary: [
-      Loc('Running isolates: ${isolates.length} '
+      Loc(
+          'Running isolates: ${isolates.length} '
               '(${background.length} background, '
               '${isolates.where((i) => i.kind == 'main').length} main)',
           'isolates شغالة: ${isolates.length} (${background.length} خلفية، '
@@ -219,7 +223,8 @@ Report isolateReport({
       if (totalHeap > 0)
         Loc('Heap across all isolates: ${(totalHeap / (1024 * 1024)).toStringAsFixed(1)} MB',
             'الذاكرة على كل الـisolates: ${(totalHeap / (1024 * 1024)).toStringAsFixed(1)} ميجا'),
-      Loc('Source: ${uses.length} isolate call(s) found in the project, '
+      Loc(
+          'Source: ${uses.length} isolate call(s) found in the project, '
               '${inlineWork.length} inline work site(s) inside build',
           'من السورس: ${uses.length} نداء isolate في المشروع، '
               '${inlineWork.length} مكان شغل جوه build'),
@@ -257,9 +262,7 @@ Report isolateReport({
 
 String _isolateTable(List<IsolateSnapshot> isolates, {required bool arabic}) {
   final b = StringBuffer();
-  b.writeln(arabic
-      ? '| الاسم | النوع | الذاكرة |'
-      : '| Name | Kind | Heap |');
+  b.writeln(arabic ? '| الاسم | النوع | الذاكرة |' : '| Name | Kind | Heap |');
   b.writeln('|---|---|---|');
   for (final i in isolates) {
     final heap = i.heapBytes == null
@@ -272,7 +275,8 @@ String _isolateTable(List<IsolateSnapshot> isolates, {required bool arabic}) {
 
 String _useTable(List<IsolateSourceUse> uses, {required bool arabic}) {
   final b = StringBuffer();
-  b.writeln(arabic ? '| المكان | النوع | الكود |' : '| Where | Pattern | Code |');
+  b.writeln(
+      arabic ? '| المكان | النوع | الكود |' : '| Where | Pattern | Code |');
   b.writeln('|---|---|---|');
   for (final u in uses.take(20)) {
     b.writeln('| `${u.file}:${u.line}` | ${u.pattern} | `${u.snippet}` |');

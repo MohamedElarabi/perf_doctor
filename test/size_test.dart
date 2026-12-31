@@ -20,7 +20,7 @@ void main() {
     add('res/drawable/icon.png', 500);
 
     final path = p.join(dir.path, 'app.apk');
-    final bytes = ZipEncoder().encode(archive)!;
+    final bytes = ZipEncoder().encode(archive);
     File(path).writeAsBytesSync(bytes);
 
     final report = analyzeArtifact(path);
@@ -57,18 +57,21 @@ void main() {
     add('classes.dex', 2000);
 
     final path = p.join(dir.path, 'app.apk');
-    File(path).writeAsBytesSync(ZipEncoder().encode(archive)!);
+    File(path).writeAsBytesSync(ZipEncoder().encode(archive));
     final report = analyzeArtifact(path);
 
     expect(report.causes, isNotEmpty);
     expect(report.causes.first.code, 'ABI001');
     final image = report.causes.firstWhere((c) => c.code == 'ASSET001');
     expect(report.causes.indexOf(image), greaterThan(0),
-        reason: 'a 500 KB image must never outrank 20 MB of duplicated libraries');
+        reason:
+            'a 500 KB image must never outrank 20 MB of duplicated libraries');
     expect(report.causes.first.savingBytes, 20 * 1000 * 1000,
-        reason: 'three copies of one 10 MB library: keeping one saves two of them');
+        reason:
+            'three copies of one 10 MB library: keeping one saves two of them');
     expect(image.savingBytes, isNull,
-        reason: 'an in-APK image has no measured saving until it is re-encoded');
+        reason:
+            'an in-APK image has no measured saving until it is re-encoded');
 
     // x86 is not counted twice: dropping to one ABI already removes it.
     expect(report.causes.any((c) => c.code == 'ABI002'), isTrue);
@@ -94,7 +97,7 @@ void main() {
     add('assets/flutter_assets/assets/banner.gif', 300 * 1000);
 
     final path = p.join(dir.path, 'app.apk');
-    File(path).writeAsBytesSync(ZipEncoder().encode(archive)!);
+    File(path).writeAsBytesSync(ZipEncoder().encode(archive));
     final json = sizeJson(analyzeArtifact(path));
 
     Map<String, String> asLoc(Object? v) => (v as Map).cast<String, String>();
@@ -103,19 +106,23 @@ void main() {
       final loc = asLoc(f);
       expect(loc['en'], isNotEmpty);
       expect(loc['ar'], isNotEmpty);
-      expect(loc['ar'], isNot(loc['en']), reason: 'Arabic must not be the English string');
+      expect(loc['ar'], isNot(loc['en']),
+          reason: 'Arabic must not be the English string');
     }
     final cause = (json['causes'] as List).first as Map;
     expect(asLoc(cause['title'])['ar'], isNot(asLoc(cause['title'])['en']));
     final action = asLoc(cause['action']);
     // An action that is literally a command reads the same in both languages.
-    if (!action['en']!.startsWith('dart ') && !action['en']!.startsWith('flutter ')) {
+    if (!action['en']!.startsWith('dart ') &&
+        !action['en']!.startsWith('flutter ')) {
       expect(action['ar'], isNot(action['en']));
     }
     expect(action['ar'], isNotEmpty);
     final category = (json['categories'] as List).first as Map;
-    expect(category['key'], isA<String>(), reason: 'machine facts stay plain values');
-    expect(asLoc(category['label'])['ar'], isNot(asLoc(category['label'])['en']));
+    expect(category['key'], isA<String>(),
+        reason: 'machine facts stay plain values');
+    expect(
+        asLoc(category['label'])['ar'], isNot(asLoc(category['label'])['en']));
     // Machine facts stay plain.
     expect(json['totalBytes'], isA<int>());
     expect(json['knownSavingBytes'], isA<int>());
@@ -137,7 +144,7 @@ void main() {
     add('assets/flutter_assets/assets/model.onnx', 30 * 1000 * 1000);
 
     final path = p.join(dir.path, 'app.apk');
-    File(path).writeAsBytesSync(ZipEncoder().encode(archive)!);
+    File(path).writeAsBytesSync(ZipEncoder().encode(archive));
     final md = renderSizeReport(analyzeArtifact(path), arabic: false);
 
     // The ABI work is done by --fix --build, so no flutter build command is printed.

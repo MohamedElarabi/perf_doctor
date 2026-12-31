@@ -31,13 +31,15 @@ class MetricSeries {
   Map<String, Object?> toJson() => {
         'metric': metric,
         'points': [
-          for (final point in points) {'label': point.label, 'value': point.value}
+          for (final point in points)
+            {'label': point.label, 'value': point.value}
         ],
       };
 }
 
 class History {
-  History({required this.series, required this.ruleCounts, required this.builds});
+  History(
+      {required this.series, required this.ruleCounts, required this.builds});
 
   final List<MetricSeries> series;
 
@@ -60,10 +62,10 @@ History readHistory(String directory, {int limit = 20}) {
   final dir = Directory(directory);
   final files = dir.existsSync()
       ? dir
-              .listSync(recursive: true)
-              .whereType<File>()
-              .where((f) => f.path.endsWith('.json'))
-              .toList()
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json'))
+          .toList()
       : <File>[];
   // Filesystem timestamps can tie to the second; the path breaks the tie so the
   // series has a stable order rather than whatever the directory listing gave.
@@ -71,7 +73,8 @@ History readHistory(String directory, {int limit = 20}) {
     final byTime = a.statSync().modified.compareTo(b.statSync().modified);
     return byTime != 0 ? byTime : a.path.compareTo(b.path);
   });
-  final kept = files.length > limit ? files.sublist(files.length - limit) : files;
+  final kept =
+      files.length > limit ? files.sublist(files.length - limit) : files;
 
   final p95 = <({String label, double value})>[];
   final startup = <({String label, double value})>[];
@@ -83,7 +86,8 @@ History readHistory(String directory, {int limit = 20}) {
   for (final file in kept) {
     Map<String, Object?> data;
     try {
-      data = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+      data =
+          (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
     } catch (_) {
       continue;
     }
@@ -98,7 +102,8 @@ History readHistory(String directory, {int limit = 20}) {
     // The frame metric has lived under a few names as commands were added; read
     // every one rather than losing a build from the series.
     add(p95, data['p95Ms'] ?? data['frameP95Ms'] ?? data['p95FrameMs']);
-    add(startup, data['totalMs'] ?? data['startupMs'] ?? data['timeToFirstFrameMs']);
+    add(startup,
+        data['totalMs'] ?? data['startupMs'] ?? data['timeToFirstFrameMs']);
     add(size, data['totalBytes'] ?? data['afterBytes']);
     final memory = (data['memory'] as Map?)?.cast<String, Object?>();
     add(heap, memory?['heapAfter'] ?? data['heapAfter']);
@@ -128,9 +133,12 @@ History readHistory(String directory, {int limit = 20}) {
   return History(
     series: [
       if (p95.isNotEmpty) MetricSeries(metric: 'frame p95 (ms)', points: p95),
-      if (startup.isNotEmpty) MetricSeries(metric: 'startup (ms)', points: startup),
-      if (size.isNotEmpty) MetricSeries(metric: 'install size (bytes)', points: size),
-      if (heap.isNotEmpty) MetricSeries(metric: 'heap after (bytes)', points: heap),
+      if (startup.isNotEmpty)
+        MetricSeries(metric: 'startup (ms)', points: startup),
+      if (size.isNotEmpty)
+        MetricSeries(metric: 'install size (bytes)', points: size),
+      if (heap.isNotEmpty)
+        MetricSeries(metric: 'heap after (bytes)', points: heap),
     ],
     ruleCounts: ruleCounts,
     builds: builds,
@@ -161,7 +169,10 @@ ReportSection historySection(History history, {required bool arabic}) {
         : 'No stored reports, so no history. Every command writes JSON with --out, and this '
             'directory is read as a series.');
     return ReportSection(
-        titleEn: 'Trends', titleAr: 'الاتجاهات', bodyEn: b.toString(), bodyAr: b.toString());
+        titleEn: 'Trends',
+        titleAr: 'الاتجاهات',
+        bodyEn: b.toString(),
+        bodyAr: b.toString());
   }
   b.writeln(arabic
       ? '| المقياس | أول قيمة | آخر قيمة | الفرق | عدد البناآت |'
@@ -170,7 +181,8 @@ ReportSection historySection(History history, {required bool arabic}) {
   for (final series in history.series) {
     final change = series.change ?? 0;
     final sign = change > 0 ? '+' : '';
-    b.writeln('| ${series.metric} | ${_fmt(series.first)} | ${_fmt(series.last)} | '
+    b.writeln(
+        '| ${series.metric} | ${_fmt(series.first)} | ${_fmt(series.last)} | '
         '$sign${_fmt(change)} | ${series.points.length} |');
   }
   final persistent = history.persistentRules;
@@ -186,7 +198,10 @@ ReportSection historySection(History history, {required bool arabic}) {
     }
   }
   return ReportSection(
-      titleEn: 'Trends', titleAr: 'الاتجاهات', bodyEn: b.toString(), bodyAr: b.toString());
+      titleEn: 'Trends',
+      titleAr: 'الاتجاهات',
+      bodyEn: b.toString(),
+      bodyAr: b.toString());
 }
 
 /// Findings the trend itself raises.
@@ -202,11 +217,11 @@ List<Finding> historyFindings(History history) {
       confidence: Confidence.proven,
       recommendation: Loc(
         '${series.metric} rose across the last ${series.points.length} stored reports '
-        '(${_fmt(series.first)} -> ${_fmt(series.last)}). A single build that moved could be '
-        'noise; a series that keeps moving is a decision.',
+            '(${_fmt(series.first)} -> ${_fmt(series.last)}). A single build that moved could be '
+            'noise; a series that keeps moving is a decision.',
         '${series.metric} زاد على آخر ${series.points.length} تقارير مخزنة '
-        '(${_fmt(series.first)} -> ${_fmt(series.last)}). بناء واحد اتحرك ممكن يكون ضوضاء؛ '
-        'سلسلة بتتحرك باستمرار دي قرار.',
+            '(${_fmt(series.first)} -> ${_fmt(series.last)}). بناء واحد اتحرك ممكن يكون ضوضاء؛ '
+            'سلسلة بتتحرك باستمرار دي قرار.',
       ),
       evidence: {
         'title': Loc('Rising: ${series.metric}', 'بيزيد: ${series.metric}'),
@@ -215,7 +230,8 @@ List<Finding> historyFindings(History history) {
       },
     ));
   }
-  for (final entry in history.persistentRules.where((e) => e.value.newest == 1).take(3)) {
+  for (final entry
+      in history.persistentRules.where((e) => e.value.newest == 1).take(3)) {
     out.add(Finding(
       id: 'TREND003',
       type: 'performance',
@@ -223,13 +239,15 @@ List<Finding> historyFindings(History history) {
       confidence: Confidence.proven,
       recommendation: Loc(
         '${entry.key} has been reported in ${entry.value.builds} stored builds and is still '
-        'there. Either it is not being fixed, or it is being ignored; both are worth a decision.',
+            'there. Either it is not being fixed, or it is being ignored; both are worth a decision.',
         '${entry.key} ظهرت في ${entry.value.builds} بناء مخزن ولسه موجودة. يا إما مش بتتصلح، '
-        'يا إما بتتجاهل؛ الاتنين محتاجين قرار.',
+            'يا إما بتتجاهل؛ الاتنين محتاجين قرار.',
       ),
       evidence: {
-        'title': Loc('Persistent rule: ${entry.key}', 'قاعدة مستمرة: ${entry.key}'),
-        'detail': Loc('${entry.value.builds} builds', '${entry.value.builds} بناء'),
+        'title':
+            Loc('Persistent rule: ${entry.key}', 'قاعدة مستمرة: ${entry.key}'),
+        'detail':
+            Loc('${entry.value.builds} builds', '${entry.value.builds} بناء'),
       },
     ));
   }
@@ -238,7 +256,9 @@ List<Finding> historyFindings(History history) {
 
 String _fmt(double? value) {
   if (value == null) return '-';
-  if (value.abs() >= 1024 * 1024) return '${(value / (1024 * 1024)).toStringAsFixed(1)} MB';
+  if (value.abs() >= 1024 * 1024) {
+    return '${(value / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
   if (value.abs() >= 1024) return '${(value / 1024).toStringAsFixed(0)} KB';
   return value.toStringAsFixed(2);
 }

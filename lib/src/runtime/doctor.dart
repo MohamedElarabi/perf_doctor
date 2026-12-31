@@ -22,7 +22,8 @@ class CheckResult {
   final String status;
   final String detail;
 
-  Map<String, Object?> toJson() => {'check': name, 'status': status, 'detail': detail};
+  Map<String, Object?> toJson() =>
+      {'check': name, 'status': status, 'detail': detail};
 }
 
 Future<Report> doctorReport({String? uri}) async {
@@ -30,7 +31,8 @@ Future<Report> doctorReport({String? uri}) async {
   final findings = <Finding>[];
 
   checks.add(_run('dart', ['--version']));
-  checks.add(_run('flutter', ['--version', '--machine'], timeout: const Duration(seconds: 20)));
+  checks.add(_run('flutter', ['--version', '--machine'],
+      timeout: const Duration(seconds: 20)));
 
   final flutterCheck = checks.firstWhere((c) => c.name == 'flutter');
   if (flutterCheck.status == 'ok') {
@@ -39,7 +41,8 @@ Future<Report> doctorReport({String? uri}) async {
       checks.add(CheckResult('flutter version', 'ok',
           'framework ${data['frameworkVersion']}, engine ${data['engineRevision']?.toString().substring(0, 8)}'));
     } catch (_) {
-      checks.add(CheckResult('flutter version', 'unknown', flutterCheck.detail.split('\n').first));
+      checks.add(CheckResult(
+          'flutter version', 'unknown', flutterCheck.detail.split('\n').first));
     }
   }
 
@@ -47,9 +50,11 @@ Future<Report> doctorReport({String? uri}) async {
   final androidHome = Platform.environment['ANDROID_HOME'] ??
       Platform.environment['ANDROID_SDK_ROOT'];
   if (androidHome == null) {
-    checks.add(CheckResult('Android SDK', 'missing', 'ANDROID_HOME and ANDROID_SDK_ROOT are both unset'));
+    checks.add(CheckResult('Android SDK', 'missing',
+        'ANDROID_HOME and ANDROID_SDK_ROOT are both unset'));
   } else if (!Directory(androidHome).existsSync()) {
-    checks.add(CheckResult('Android SDK', 'missing', '$androidHome does not exist'));
+    checks.add(
+        CheckResult('Android SDK', 'missing', '$androidHome does not exist'));
   } else {
     checks.add(CheckResult('Android SDK', 'ok', androidHome));
   }
@@ -76,13 +81,14 @@ Future<Report> doctorReport({String? uri}) async {
     findings.add(Finding(
       id: 'DOCTOR001',
       type: 'build',
-      severity: c.name == 'flutter' || c.name == 'Android SDK' ? 'high' : 'medium',
+      severity:
+          c.name == 'flutter' || c.name == 'Android SDK' ? 'high' : 'medium',
       confidence: Confidence.proven,
       recommendation: Loc(
           '${c.name} is missing or unusable: ${c.detail}. Commands that need it will refuse '
-          'rather than report a number they could not measure.',
+              'rather than report a number they could not measure.',
           '${c.name} ناقص أو مش شغال: ${c.detail}. الأوامر اللي محتاجاه هترفض بدل ما تطبع رقم '
-          'مش قادر تقيسه.'),
+              'مش قادر تقيسه.'),
       evidence: {
         'title': Loc('${c.name} unavailable', '${c.name} مش متاح'),
         'detail': Loc(c.detail, c.detail),
@@ -96,13 +102,15 @@ Future<Report> doctorReport({String? uri}) async {
     titleEn: 'Environment check',
     titleAr: 'فحص البيئة',
     summary: [
-      Loc('Checks run: ${checks.length} · ok: $ok · missing: '
+      Loc(
+          'Checks run: ${checks.length} · ok: $ok · missing: '
               '${checks.where((c) => c.status == 'missing').length} · unknown: '
               '${checks.where((c) => c.status == 'unknown').length}',
           'الفحوصات: ${checks.length} · تمام: $ok · ناقص: '
               '${checks.where((c) => c.status == 'missing').length} · مش معروف: '
               '${checks.where((c) => c.status == 'unknown').length}'),
-      Loc('scan, fix and config need only Dart; measure, watch, trace, memory, cpu, startup and '
+      Loc(
+          'scan, fix and config need only Dart; measure, watch, trace, memory, cpu, startup and '
               'benchmark need a running app; size needs an APK or AAB you built.',
           'scan وfix وconfig محتاجين Dart بس؛ measure وwatch وtrace وmemory وcpu وstartup '
               'وbenchmark محتاجين تطبيق شغال؛ size محتاج APK أو AAB أنت بنيته.'),
@@ -124,12 +132,15 @@ Future<Report> doctorReport({String? uri}) async {
   );
 }
 
-CheckResult _run(String command, List<String> args, {Duration timeout = const Duration(seconds: 10)}) {
+CheckResult _run(String command, List<String> args,
+    {Duration timeout = const Duration(seconds: 10)}) {
   try {
-    final result = Process.runSync(command, args, stdoutEncoding: utf8, stderrEncoding: utf8);
+    final result = Process.runSync(command, args,
+        stdoutEncoding: utf8, stderrEncoding: utf8);
     final text = '${result.stdout}${result.stderr}'.trim();
     if (result.exitCode != 0) {
-      return CheckResult(command, 'missing', 'exit ${result.exitCode}: ${_firstLine(text)}');
+      return CheckResult(
+          command, 'missing', 'exit ${result.exitCode}: ${_firstLine(text)}');
     }
     return CheckResult(command, 'ok', _firstLine(text));
   } on ProcessException catch (e) {
@@ -140,15 +151,15 @@ CheckResult _run(String command, List<String> args, {Duration timeout = const Du
 }
 
 String _firstLine(String text) {
-  final line = text.split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+  final line =
+      text.split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
   return line.trim();
 }
 
 String _checkTable(List<CheckResult> checks, {required bool arabic}) {
   final b = StringBuffer();
-  b.writeln(arabic
-      ? '| الفحص | الحالة | التفاصيل |'
-      : '| Check | State | Detail |');
+  b.writeln(
+      arabic ? '| الفحص | الحالة | التفاصيل |' : '| Check | State | Detail |');
   b.writeln('|---|---|---|');
   for (final c in checks) {
     b.writeln('| ${c.name} | ${c.status} | ${c.detail.replaceAll('|', '/')} |');
@@ -170,7 +181,8 @@ Future<Report> aggregateReport({
   for (final entry in inputs.entries) {
     final data = entry.value;
     facts[entry.key] = data['command'] ?? entry.key;
-    final rawFindings = (data['findings'] as List? ?? const []).whereType<Map>();
+    final rawFindings =
+        (data['findings'] as List? ?? const []).whereType<Map>();
     for (final f in rawFindings) {
       final m = f.cast<String, Object?>();
       final loc = (m['location'] as Map?)?.cast<String, Object?>();
@@ -179,9 +191,11 @@ Future<Report> aggregateReport({
         id: (m['id'] ?? '?').toString(),
         type: (m['type'] ?? entry.key).toString(),
         severity: (m['severity'] ?? 'info').toString(),
-        confidence: Confidence.values.firstWhere((c) => c.name == m['confidence'],
+        confidence: Confidence.values.firstWhere(
+            (c) => c.name == m['confidence'],
             orElse: () => Confidence.likely),
-        recommendation: Loc((rec?['en'] ?? '').toString(), (rec?['ar'] ?? '').toString()),
+        recommendation:
+            Loc((rec?['en'] ?? '').toString(), (rec?['ar'] ?? '').toString()),
         location: loc == null
             ? null
             : Location(
@@ -189,7 +203,8 @@ Future<Report> aggregateReport({
                 line: (loc['line'] as num?)?.toInt() ?? 0),
       ));
     }
-    final dataSections = (data['sections'] as List? ?? const []).whereType<Map>();
+    final dataSections =
+        (data['sections'] as List? ?? const []).whereType<Map>();
     for (final s in dataSections) {
       final title = (s['title'] as Map?)?.cast<String, Object?>();
       final body = (s['body'] as Map?)?.cast<String, Object?>();
@@ -205,9 +220,9 @@ Future<Report> aggregateReport({
   if (inputs.isEmpty) {
     notes.add(const Loc(
         'No inputs were given. Pass --scan, --measure, --size, --startup or --benchmark with '
-        'report JSON files.',
+            'report JSON files.',
         'مفيش مدخلات. مرّر --scan أو --measure أو --size أو --startup أو --benchmark بملفات '
-        'تقرير JSON.'));
+            'تقرير JSON.'));
   }
 
   return Report(
@@ -216,7 +231,8 @@ Future<Report> aggregateReport({
     titleAr: 'تقرير مجمّع',
     root: root,
     summary: [
-      Loc('Inputs: ${inputs.keys.join(', ')}', 'المدخلات: ${inputs.keys.join(', ')}'),
+      Loc('Inputs: ${inputs.keys.join(', ')}',
+          'المدخلات: ${inputs.keys.join(', ')}'),
       Loc('Findings across all inputs: ${findings.length}',
           'النتائج في كل المدخلات: ${findings.length}'),
     ],
@@ -289,7 +305,8 @@ Report dashboardReport(String directory) {
   final findings = <Finding>[];
   for (final f in files) {
     try {
-      final data = (jsonDecode(f.readAsStringSync()) as Map).cast<String, Object?>();
+      final data =
+          (jsonDecode(f.readAsStringSync()) as Map).cast<String, Object?>();
       final findingsCount = (data['findings'] as List?)?.length;
       final facts = data;
       rows.add([
@@ -323,9 +340,9 @@ Report dashboardReport(String directory) {
         confidence: Confidence.proven,
         recommendation: const Loc(
             'The finding count is rising across the stored reports. Compare the newest two with '
-            '`perf_doctor compare` before the next release.',
+                '`perf_doctor compare` before the next release.',
             'عدد النتائج بيزيد بين التقارير المحفوظة. قارن آخر اتنين بـ`perf_doctor compare` '
-            'قبل الإصدار الجاي.'),
+                'قبل الإصدار الجاي.'),
         evidence: {
           'title': Loc('Trend is going the wrong way in ${entry.key} reports',
               'الاتجاه في الاتجاه الغلط في تقارير ${entry.key}'),
@@ -351,7 +368,8 @@ Report dashboardReport(String directory) {
     summary: [
       Loc('Reports read: ${rows.length}', 'التقارير المقروءة: ${rows.length}'),
       if (rows.isEmpty)
-        Loc('No report JSON files in this directory yet. Every command can write one with '
+        Loc(
+            'No report JSON files in this directory yet. Every command can write one with '
                 '--out.',
             'مفيش ملفات JSON في المجلد ده. كل أمر يقدر يكتب واحد بـ--out.'),
     ],
@@ -386,15 +404,18 @@ String _markdownToHtml(String markdown) {
       continue;
     }
     if (line.startsWith('|')) {
-      final cells = line.split('|').skip(1).take(20).map((c) => c.trim()).toList();
+      final cells =
+          line.split('|').skip(1).take(20).map((c) => c.trim()).toList();
       if (cells.every((c) => RegExp(r'^-{2,}$').hasMatch(c))) continue;
       if (!inTable) {
         out.writeln('<table>');
         inTable = true;
-        out.writeln('<tr>${cells.map((c) => '<th>${_inline(c)}</th>').join()}</tr>');
+        out.writeln(
+            '<tr>${cells.map((c) => '<th>${_inline(c)}</th>').join()}</tr>');
         continue;
       }
-      out.writeln('<tr>${cells.map((c) => '<td>${_inline(c)}</td>').join()}</tr>');
+      out.writeln(
+          '<tr>${cells.map((c) => '<td>${_inline(c)}</td>').join()}</tr>');
       continue;
     }
     if (inTable) {
@@ -421,8 +442,10 @@ String _markdownToHtml(String markdown) {
 
 String _inline(String text) {
   var s = _escape(text);
-  s = s.replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => '<code>${m.group(1)}</code>');
-  s = s.replaceAllMapped(RegExp(r'\*\*([^*]+)\*\*'), (m) => '<strong>${m.group(1)}</strong>');
+  s = s.replaceAllMapped(
+      RegExp(r'`([^`]+)`'), (m) => '<code>${m.group(1)}</code>');
+  s = s.replaceAllMapped(
+      RegExp(r'\*\*([^*]+)\*\*'), (m) => '<strong>${m.group(1)}</strong>');
   return s;
 }
 

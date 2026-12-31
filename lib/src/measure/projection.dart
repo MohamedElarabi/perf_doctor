@@ -23,9 +23,11 @@ class MemoryProjection {
   final int? currentBytes;
   final int? visitsUntilDeath;
 
-  String get assumptionEn => 'assumes a $deviceMemoryMb MB device memory budget and that the '
+  String get assumptionEn =>
+      'assumes a $deviceMemoryMb MB device memory budget and that the '
       'growth stays linear; it is a projection from measured growth, not a guarantee';
-  String get assumptionAr => 'بافتراض إن ذاكرة الجهاز $deviceMemoryMb ميجابايت وإن النمو هيفضل خطي؛ '
+  String get assumptionAr =>
+      'بافتراض إن ذاكرة الجهاز $deviceMemoryMb ميجابايت وإن النمو هيفضل خطي؛ '
       'ده توقع مبني على نمو مقاس، مش ضمان';
 }
 
@@ -75,20 +77,24 @@ List<MemoryProjection> projectMemoryGrowth(
       visitsUntilDeath: visits,
     ));
   }
-  out.sort((a, b) => (a.visitsUntilDeath ?? 1 << 30).compareTo(b.visitsUntilDeath ?? 1 << 30));
+  out.sort((a, b) =>
+      (a.visitsUntilDeath ?? 1 << 30).compareTo(b.visitsUntilDeath ?? 1 << 30));
   return out;
 }
 
-String renderProjections(List<MemoryProjection> projections, {required bool arabic}) {
+String renderProjections(List<MemoryProjection> projections,
+    {required bool arabic}) {
   if (projections.isEmpty) return '';
   final b = StringBuffer();
   if (arabic) {
     b.writeln('## توقع الخطر من الذاكرة (تقدير)');
     b.writeln();
-    b.writeln('| الشاشة | زيارات مقاسة | النمو لكل زيارة | زيارات متوقعة قبل النفاد |');
+    b.writeln(
+        '| الشاشة | زيارات مقاسة | النمو لكل زيارة | زيارات متوقعة قبل النفاد |');
     b.writeln('|---|---|---|---|');
     for (final p in projections) {
-      b.writeln('| ${p.screen} | ${p.visits} | ${humanMb(p.growthPerVisitBytes)} | '
+      b.writeln(
+          '| ${p.screen} | ${p.visits} | ${humanMb(p.growthPerVisitBytes)} | '
           '${p.visitsUntilDeath ?? 'غير معروف'} |');
     }
     b.writeln();
@@ -99,10 +105,12 @@ String renderProjections(List<MemoryProjection> projections, {required bool arab
   } else {
     b.writeln('## Where it will die (projected)');
     b.writeln();
-    b.writeln('| Screen | Visits measured | Growth per visit | Visits before it runs out |');
+    b.writeln(
+        '| Screen | Visits measured | Growth per visit | Visits before it runs out |');
     b.writeln('|---|---|---|---|');
     for (final p in projections) {
-      b.writeln('| ${p.screen} | ${p.visits} | ${humanMb(p.growthPerVisitBytes)} | '
+      b.writeln(
+          '| ${p.screen} | ${p.visits} | ${humanMb(p.growthPerVisitBytes)} | '
           '${p.visitsUntilDeath ?? 'unknown'} |');
     }
     b.writeln();

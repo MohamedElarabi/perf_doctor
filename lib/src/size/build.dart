@@ -62,12 +62,14 @@ Future<BuildOutcome> runFlutterBuild(
 
   Process process;
   try {
-    process = await Process.start('flutter', args, workingDirectory: projectRoot);
+    process =
+        await Process.start('flutter', args, workingDirectory: projectRoot);
   } on ProcessException catch (e) {
     return BuildOutcome(
       ok: false,
       command: command,
-      reason: 'flutter is not on PATH (${e.message}). Install Flutter, or run this from a '
+      reason:
+          'flutter is not on PATH (${e.message}). Install Flutter, or run this from a '
           'shell where `flutter --version` works.',
       exitCode: -1,
       outputTail: '',
@@ -91,7 +93,8 @@ Future<BuildOutcome> runFlutterBuild(
     return BuildOutcome(
       ok: false,
       command: command,
-      reason: 'the build did not finish within ${timeout.inMinutes} minutes and was stopped.',
+      reason:
+          'the build did not finish within ${timeout.inMinutes} minutes and was stopped.',
       exitCode: -1,
       outputTail: _tail(out.toString()),
       artifacts: const [],
@@ -115,7 +118,8 @@ Future<BuildOutcome> runFlutterBuild(
     return BuildOutcome(
       ok: false,
       command: command,
-      reason: 'the build reported success but no APK or AAB was found under build/.',
+      reason:
+          'the build reported success but no APK or AAB was found under build/.',
       exitCode: code,
       outputTail: _tail(text),
       artifacts: const [],
@@ -133,13 +137,15 @@ Future<BuildOutcome> runFlutterBuild(
 
 /// Turns the build's own words into one sentence, and keeps the raw tail as well.
 String _explain(String text) {
-  final lines = text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+  final lines =
+      text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
   for (final line in lines.reversed) {
     if (line.contains('No Android SDK found')) {
       return 'no Android SDK on this machine: the build stopped at the SDK check. '
           'Set ANDROID_HOME (or install the SDK) and run it again.';
     }
-    if (line.contains('requires Java') || line.contains('Android Gradle plugin requires')) {
+    if (line.contains('requires Java') ||
+        line.contains('Android Gradle plugin requires')) {
       return 'the Android Gradle Plugin needs a newer JDK than the one installed: $line';
     }
     if (line.contains('Gradle task') && line.contains('failed')) {
@@ -161,8 +167,10 @@ String _tail(String text, {int lines = 12}) {
 /// APK/AAB files produced by a build, newest first, excluding split-per-abi
 /// leftovers from older runs when a newer set exists.
 List<String> findBuildArtifacts(String projectRoot, {bool bundle = false}) {
-  final dir = Directory(p.join(projectRoot, 'build', 'app', 'outputs', 'flutter-apk'));
-  final bundleDir = Directory(p.join(projectRoot, 'build', 'app', 'outputs', 'bundle'));
+  final dir =
+      Directory(p.join(projectRoot, 'build', 'app', 'outputs', 'flutter-apk'));
+  final bundleDir =
+      Directory(p.join(projectRoot, 'build', 'app', 'outputs', 'bundle'));
   final found = <File>[];
   void scan(Directory d, String ext) {
     if (!d.existsSync()) return;

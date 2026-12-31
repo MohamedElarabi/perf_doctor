@@ -99,7 +99,9 @@ class MeasureReport {
   /// What the VM says about asserts. A Flutter debug build has them on; a
   /// profile or release build has them off. A plain Dart VM has them off too,
   /// so this is a signal about the build, not proof of a profile build.
-  String get buildMode => assertsEnabled ? 'debug (asserts on)' : 'asserts off (profile or release)';
+  String get buildMode => assertsEnabled
+      ? 'debug (asserts on)'
+      : 'asserts off (profile or release)';
 }
 
 /// Attaches to a running Dart VM (a Flutter app in profile mode, typically) and
@@ -149,7 +151,8 @@ Future<MeasureReport> measureVm({
         }
       }
     } catch (_) {
-      notes.add(const Loc('Could not read the VM flags, so the build mode is unknown.',
+      notes.add(const Loc(
+          'Could not read the VM flags, so the build mode is unknown.',
           'مقدرتش أقرأ VM flags، فنوع البناء مش معروف.'));
     }
 
@@ -167,12 +170,14 @@ Future<MeasureReport> measureVm({
       try {
         // Deep mode turns on the API and compiler streams too. They cost the app
         // time, so the report says the measurement changed the thing it measured.
-        await service.setVMTimelineFlags(
-            deep ? const ['Dart', 'Embedder', 'GC', 'Compiler', 'API'] : const ['Dart', 'Embedder', 'GC']);
+        await service.setVMTimelineFlags(deep
+            ? const ['Dart', 'Embedder', 'GC', 'Compiler', 'API']
+            : const ['Dart', 'Embedder', 'GC']);
         await service.clearVMTimeline();
       } catch (_) {
-        notes.add(const Loc('The timeline streams could not be enabled on this VM.',
-          'مقدرتش أشغّل timeline streams على الـVM ده.'));
+        notes.add(const Loc(
+            'The timeline streams could not be enabled on this VM.',
+            'مقدرتش أشغّل timeline streams على الـVM ده.'));
       }
     }
 
@@ -184,7 +189,8 @@ Future<MeasureReport> measureVm({
         final timeline = await service.getVMTimeline();
         _readFrames(timeline, frameStats, notes);
       } catch (e) {
-        notes.add(Loc('Timeline read failed: $e', 'قراءة الـtimeline فشلت: $e'));
+        notes
+            .add(Loc('Timeline read failed: $e', 'قراءة الـtimeline فشلت: $e'));
       }
     }
 
@@ -194,7 +200,8 @@ Future<MeasureReport> measureVm({
     if (deep) {
       try {
         final now = DateTime.now().microsecondsSinceEpoch;
-        cpuSamples = await service.getCpuSamples(target.id!, now - 2000000, 2000000);
+        cpuSamples =
+            await service.getCpuSamples(target.id!, now - 2000000, 2000000);
       } catch (e) {
         notes.add(Loc('CPU samples unavailable in deep mode: $e',
             'عينات المعالج مش متاحة في الوضع العميق: $e'));
@@ -205,7 +212,8 @@ Future<MeasureReport> measureVm({
     try {
       final profile = await service.getAllocationProfile(target.id!, gc: true);
       final members = profile.members ?? const <ClassHeapStats>[];
-      final sorted = [...members]..sort((a, b) => (b.bytesCurrent ?? 0).compareTo(a.bytesCurrent ?? 0));
+      final sorted = [...members]
+        ..sort((a, b) => (b.bytesCurrent ?? 0).compareTo(a.bytesCurrent ?? 0));
       for (final m in sorted.take(10)) {
         biggest.add(ClassAllocation(
           m.classRef?.name ?? '<unknown>',
@@ -214,25 +222,28 @@ Future<MeasureReport> measureVm({
         ));
       }
     } catch (e) {
-      notes.add(Loc('Allocation profile read failed: $e', 'قراءة allocation profile فشلت: $e'));
+      notes.add(Loc('Allocation profile read failed: $e',
+          'قراءة allocation profile فشلت: $e'));
     }
 
     Map<String, Object?>? appSnapshot;
     final extensions = isolate.extensionRPCs ?? const <String>[];
     if (extensions.contains('ext.perf_doctor.snapshot')) {
       try {
-        final response = await service.callServiceExtension('ext.perf_doctor.snapshot',
+        final response = await service.callServiceExtension(
+            'ext.perf_doctor.snapshot',
             isolateId: target.id!);
         appSnapshot = response.json;
       } catch (e) {
-        notes.add(Loc('ext.perf_doctor.snapshot failed: $e', 'ext.perf_doctor.snapshot فشل: $e'));
+        notes.add(Loc('ext.perf_doctor.snapshot failed: $e',
+            'ext.perf_doctor.snapshot فشل: $e'));
       }
     } else {
       notes.add(const Loc(
-        'perf_doctor_runtime is not registered in this app, so widget rebuild counts and '
-        'image cache numbers are not available from this run.',
-        'perf_doctor_runtime مش مسجّل في التطبيق ده، فعدد الـrebuilds وأرقام image cache '
-        'مش متاحين من التشغيلة دي.'));
+          'perf_doctor_runtime is not registered in this app, so widget rebuild counts and '
+              'image cache numbers are not available from this run.',
+          'perf_doctor_runtime مش مسجّل في التطبيق ده، فعدد الـrebuilds وأرقام image cache '
+              'مش متاحين من التشغيلة دي.'));
     }
 
     // Rebuild counts carry a widget name; the inspector knows where that widget
@@ -242,10 +253,10 @@ Future<MeasureReport> measureVm({
           availableExtensions: extensions);
       if (locations.isEmpty) {
         notes.add(const Loc(
-          'The widget inspector did not return creation locations, so rebuild counts '
-          'carry the widget name only. The inspector is available in debug builds.',
-          'الـwidget inspector مرجّعش أماكن الإنشاء، فعدد الـrebuilds جايب اسم الودجت بس. '
-          'الـinspector متاح في بناء الـdebug.'));
+            'The widget inspector did not return creation locations, so rebuild counts '
+                'carry the widget name only. The inspector is available in debug builds.',
+            'الـwidget inspector مرجّعش أماكن الإنشاء، فعدد الـrebuilds جايب اسم الودجت بس. '
+                'الـinspector متاح في بناء الـdebug.'));
       } else {
         for (final entry in (appSnapshot['rebuilds'] as List)) {
           if (entry is! Map) continue;
@@ -262,7 +273,8 @@ Future<MeasureReport> measureVm({
     // timings callback, and say where the numbers came from.
     if (frameStats.frames == 0 && appSnapshot != null) {
       final frames = (appSnapshot['frames'] as Map?)?.cast<String, Object?>();
-      final samples = (frames?['samples'] as List? ?? const []).whereType<Map>();
+      final samples =
+          (frames?['samples'] as List? ?? const []).whereType<Map>();
       for (final s in samples) {
         frameStats.buildMs.add((s['buildMs'] as num?)?.toDouble() ?? 0);
         frameStats.rasterMs.add((s['rasterMs'] as num?)?.toDouble() ?? 0);
@@ -270,12 +282,13 @@ Future<MeasureReport> measureVm({
       if (frameStats.frames > 0) {
         // The timeline's own "no frames" note no longer applies: the app
         // measured them itself, and leaving it would contradict the table above.
-        notes.removeWhere((n) => n.en.startsWith('No frame events were in the timeline'));
+        notes.removeWhere(
+            (n) => n.en.startsWith('No frame events were in the timeline'));
         notes.add(const Loc(
             'Frame numbers came from the app\'s own FrameTiming callback '
-            '(SchedulerBinding.addTimingsCallback), because the VM timeline had no frame events.',
+                '(SchedulerBinding.addTimingsCallback), because the VM timeline had no frame events.',
             'أرقام الفريمات جاية من FrameTiming callback جوه التطبيق، لأن الـVM timeline مفيهوش '
-            'أحداث فريمات.'));
+                'أحداث فريمات.'));
       }
     }
 
@@ -315,13 +328,15 @@ void _readFrames(Timeline timeline, FrameStats stats, List<Loc> notes) {
     if (raw is! Map) continue;
     final map = raw.map((k, v) => MapEntry(k.toString(), v));
     final name = (map['name'] as String?) ?? '';
-    final isFrame = name == 'Flutter.Frame' || name == 'Frame' || name == 'FrameTiming';
+    final isFrame =
+        name == 'Flutter.Frame' || name == 'Frame' || name == 'FrameTiming';
     if (!isFrame) continue;
     final dynamic rawArgs = map['args'];
     if (rawArgs is! Map) continue;
     final args = rawArgs.map((k, v) => MapEntry(k.toString(), v));
     final build = _micros(args, const ['build', 'buildTime', 'buildDuration']);
-    final raster = _micros(args, const ['raster', 'rasterTime', 'rasterDuration']);
+    final raster =
+        _micros(args, const ['raster', 'rasterTime', 'rasterDuration']);
     if (build == null && raster == null) continue;
     seen++;
     stats.buildMs.add((build ?? 0) / 1000.0);
@@ -329,10 +344,10 @@ void _readFrames(Timeline timeline, FrameStats stats, List<Loc> notes) {
   }
   if (seen == 0) {
     notes.add(const Loc(
-      'No frame events were in the timeline for this window. A release build does not '
-      'emit them, and an idle app produces none; run a profile build and interact with it.',
-      'مفيش أحداث فريمات في الـtimeline في النافذة دي. بناء الـrelease مش بيطلعها، '
-      'والتطبيق الساكت مش بينتج حاجة؛ شغّل profile build واتعامل معاه.'));
+        'No frame events were in the timeline for this window. A release build does not '
+            'emit them, and an idle app produces none; run a profile build and interact with it.',
+        'مفيش أحداث فريمات في الـtimeline في النافذة دي. بناء الـrelease مش بيطلعها، '
+            'والتطبيق الساكت مش بينتج حاجة؛ شغّل profile build واتعامل معاه.'));
   }
 }
 
@@ -381,16 +396,22 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
       b.writeln('| المقياس | القيمة |');
       b.writeln('|---|---|');
       b.writeln('| فريمات | ${r.frames.frames} |');
-      b.writeln('| فريمات بطيئة (أكتر من ${budget.toStringAsFixed(1)}ms) | $jank |');
-      b.writeln('| build متوسط (p50) | ${r.frames.p50Build.toStringAsFixed(2)} ms |');
-      b.writeln('| build سيئ (p95) | ${r.frames.p95Build.toStringAsFixed(2)} ms |');
-      b.writeln('| raster سيئ (p95) | ${r.frames.p95Raster.toStringAsFixed(2)} ms |');
-      b.writeln('| أسوأ فريم | ${(r.frames.worstBuild + r.frames.worstRaster).toStringAsFixed(2)} ms |');
+      b.writeln(
+          '| فريمات بطيئة (أكتر من ${budget.toStringAsFixed(1)}ms) | $jank |');
+      b.writeln(
+          '| build متوسط (p50) | ${r.frames.p50Build.toStringAsFixed(2)} ms |');
+      b.writeln(
+          '| build سيئ (p95) | ${r.frames.p95Build.toStringAsFixed(2)} ms |');
+      b.writeln(
+          '| raster سيئ (p95) | ${r.frames.p95Raster.toStringAsFixed(2)} ms |');
+      b.writeln(
+          '| أسوأ فريم | ${(r.frames.worstBuild + r.frames.worstRaster).toStringAsFixed(2)} ms |');
     }
     b.writeln();
     b.writeln('- $unitsNoteAr');
     if (r.deep) {
-      b.writeln('- وضع عميق: الـtimeline شغّل streams زيادة وسامبلر المعالج اشتغل، '
+      b.writeln(
+          '- وضع عميق: الـtimeline شغّل streams زيادة وسامبلر المعالج اشتغل، '
           'فالقياس ده غيّر الحاجة اللي بيقيسها (${r.cpuSamples} عيّنة).');
     }
     b.writeln();
@@ -398,9 +419,11 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
     b.writeln();
     b.writeln('| المقياس | قبل | بعد | الفرق |');
     b.writeln('|---|---|---|---|');
-    b.writeln('| heap | ${humanBytes(r.heapBefore)} | ${humanBytes(r.heapAfter)} | '
+    b.writeln(
+        '| heap | ${humanBytes(r.heapBefore)} | ${humanBytes(r.heapAfter)} | '
         '${humanBytes(r.heapAfter - r.heapBefore)} |');
-    b.writeln('| external | ${humanBytes(r.externalBefore)} | ${humanBytes(r.externalAfter)} | '
+    b.writeln(
+        '| external | ${humanBytes(r.externalBefore)} | ${humanBytes(r.externalAfter)} | '
         '${humanBytes(r.externalAfter - r.externalBefore)} |');
     if (r.rss > 0) b.writeln('| RSS | ${humanBytes(r.rss)} | - | - |');
     b.writeln();
@@ -438,12 +461,14 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
       b.writeln('| Build p50 | ${r.frames.p50Build.toStringAsFixed(2)} ms |');
       b.writeln('| Build p95 | ${r.frames.p95Build.toStringAsFixed(2)} ms |');
       b.writeln('| Raster p95 | ${r.frames.p95Raster.toStringAsFixed(2)} ms |');
-      b.writeln('| Worst frame | ${(r.frames.worstBuild + r.frames.worstRaster).toStringAsFixed(2)} ms |');
+      b.writeln(
+          '| Worst frame | ${(r.frames.worstBuild + r.frames.worstRaster).toStringAsFixed(2)} ms |');
     }
     b.writeln();
     b.writeln('- $unitsNoteEn');
     if (r.deep) {
-      b.writeln('- Deep mode: the timeline ran extra streams and a CPU sampler ran '
+      b.writeln(
+          '- Deep mode: the timeline ran extra streams and a CPU sampler ran '
           '(${r.cpuSamples} samples), so this measurement changed the thing it measured.');
     }
     b.writeln();
@@ -451,9 +476,11 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
     b.writeln();
     b.writeln('| Metric | Before | After | Delta |');
     b.writeln('|---|---|---|---|');
-    b.writeln('| heap | ${humanBytes(r.heapBefore)} | ${humanBytes(r.heapAfter)} | '
+    b.writeln(
+        '| heap | ${humanBytes(r.heapBefore)} | ${humanBytes(r.heapAfter)} | '
         '${humanBytes(r.heapAfter - r.heapBefore)} |');
-    b.writeln('| external | ${humanBytes(r.externalBefore)} | ${humanBytes(r.externalAfter)} | '
+    b.writeln(
+        '| external | ${humanBytes(r.externalBefore)} | ${humanBytes(r.externalAfter)} | '
         '${humanBytes(r.externalAfter - r.externalBefore)} |');
     if (r.rss > 0) b.writeln('| RSS | ${humanBytes(r.rss)} | - | - |');
     b.writeln();
@@ -471,7 +498,8 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
 
   final projections = r.appExtensionSnapshot == null
       ? const <MemoryProjection>[]
-      : projectMemoryGrowth(r.appExtensionSnapshot!, deviceMemoryMb: r.deviceMemoryMb);
+      : projectMemoryGrowth(r.appExtensionSnapshot!,
+          deviceMemoryMb: r.deviceMemoryMb);
   if (projections.isNotEmpty) {
     b.write(renderProjections(projections, arabic: arabic));
   }
@@ -480,9 +508,12 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
     final snapshot = r.appExtensionSnapshot!;
     final rebuilds = snapshot['rebuilds'];
     if (rebuilds is List && rebuilds.isNotEmpty) {
-      b.writeln(arabic ? '## أكتر ودجت بتتبني من جديد' : '## Most rebuilt widgets');
+      b.writeln(
+          arabic ? '## أكتر ودجت بتتبني من جديد' : '## Most rebuilt widgets');
       b.writeln();
-      b.writeln(arabic ? '| الودجت | مرات | المكان |' : '| Widget | Rebuilds | Where |');
+      b.writeln(arabic
+          ? '| الودجت | مرات | المكان |'
+          : '| Widget | Rebuilds | Where |');
       b.writeln('|---|---|---|');
       for (final row in rebuilds) {
         if (row is! Map) continue;
@@ -505,13 +536,16 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
         final avgBuild = (row['avgBuildMs'] as num?)?.toStringAsFixed(2) ?? '-';
         final delta = row['memoryDeltaBytes'];
         final deltaText = delta is num ? humanBytes(delta.toInt()) : '-';
-        b.writeln('| ${row['screen']} | $seconds | ${row['frames']} | ${row['jankyFrames']} | '
+        b.writeln(
+            '| ${row['screen']} | $seconds | ${row['frames']} | ${row['jankyFrames']} | '
             '$avgBuild ms | ${row['rebuilds']} | $deltaText |');
       }
       b.writeln();
       final current = snapshot['currentScreen'];
       if (current != null) {
-        b.writeln(arabic ? '- الشاشة الحالية: $current' : '- On top right now: $current');
+        b.writeln(arabic
+            ? '- الشاشة الحالية: $current'
+            : '- On top right now: $current');
         b.writeln();
       }
     }
@@ -522,10 +556,14 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
       final startCats = <String, int>{};
       if (start is Map && start['categories'] is List) {
         for (final row in (start['categories'] as List)) {
-          if (row is Map) startCats['${row['category']}'] = (row['bytes'] as num?)?.toInt() ?? 0;
+          if (row is Map) {
+            startCats['${row['category']}'] =
+                (row['bytes'] as num?)?.toInt() ?? 0;
+          }
         }
       }
-      b.writeln(arabic ? '## التخزين على الجهاز' : '## What the app stores on disk');
+      b.writeln(
+          arabic ? '## التخزين على الجهاز' : '## What the app stores on disk');
       b.writeln();
       b.writeln(arabic
           ? '| النوع | الحجم | عدد الملفات | النمو من البداية |'
@@ -556,7 +594,8 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
         b.writeln();
         for (final row in biggest) {
           if (row is! Map) continue;
-          b.writeln('- `${row['path']}` ${humanBytes((row['bytes'] as num?)?.toInt() ?? 0)}');
+          b.writeln(
+              '- `${row['path']}` ${humanBytes((row['bytes'] as num?)?.toInt() ?? 0)}');
         }
         b.writeln();
       }
@@ -578,11 +617,14 @@ String renderMeasureReport(MeasureReport r, {required bool arabic}) {
       b.writeln(arabic ? '| المقياس | القيمة |' : '| Metric | Value |');
       b.writeln('|---|---|');
       b.writeln('| liveImageCount | ${cache['liveImageCount']} |');
-      b.writeln('| currentSizeBytes | ${humanBytes((cache['currentSizeBytes'] as num?)?.toInt() ?? 0)} |');
-      b.writeln('| maximumSizeBytes | ${humanBytes((cache['maximumSizeBytes'] as num?)?.toInt() ?? 0)} |');
+      b.writeln(
+          '| currentSizeBytes | ${humanBytes((cache['currentSizeBytes'] as num?)?.toInt() ?? 0)} |');
+      b.writeln(
+          '| maximumSizeBytes | ${humanBytes((cache['maximumSizeBytes'] as num?)?.toInt() ?? 0)} |');
       b.writeln();
     }
-    b.writeln(arabic ? '## من داخل التطبيق (خام)' : '## From inside the app (raw)');
+    b.writeln(
+        arabic ? '## من داخل التطبيق (خام)' : '## From inside the app (raw)');
     b.writeln();
     b.writeln('```json');
     b.writeln(snapshot);
@@ -620,7 +662,8 @@ Map<String, Object?> measureJson(MeasureReport r) => {
         'rss': r.rss,
       },
       'biggest': [
-        for (final c in r.biggest) {'class': c.name, 'bytes': c.bytes, 'instances': c.instances}
+        for (final c in r.biggest)
+          {'class': c.name, 'bytes': c.bytes, 'instances': c.instances}
       ],
       'appSnapshot': r.appExtensionSnapshot,
       'projections': [

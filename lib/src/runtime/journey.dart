@@ -98,7 +98,9 @@ class Journey {
         'seconds': seconds,
         'intervalMs': intervalMs,
         'samples': [for (final s in samples) s.toJson()],
-        'frames': [for (final f in frames) {'ms': f.ms, 'screen': f.screen}],
+        'frames': [
+          for (final f in frames) {'ms': f.ms, 'screen': f.screen}
+        ],
         'requests': [
           for (final r in requests)
             {'url': r.url, 'ms': r.ms, 'bytes': r.bytes, 'screen': r.screen}
@@ -107,7 +109,9 @@ class Journey {
           for (final e in exceptions)
             {'message': e.message, 'screen': e.screen, 'atMs': e.atMs}
         ],
-        'notes': [for (final n in notes) {'en': n.en, 'ar': n.ar}],
+        'notes': [
+          for (final n in notes) {'en': n.en, 'ar': n.ar}
+        ],
       };
 
   static Journey fromJson(Map<String, Object?> json) {
@@ -117,7 +121,8 @@ class Journey {
     ];
     return Journey(
       name: json['name'] as String? ?? 'journey',
-      startedAt: DateTime.tryParse(json['startedAt'] as String? ?? '') ?? DateTime.now(),
+      startedAt: DateTime.tryParse(json['startedAt'] as String? ?? '') ??
+          DateTime.now(),
       seconds: (json['seconds'] as num?)?.toDouble() ?? 0,
       intervalMs: (json['intervalMs'] as num?)?.toInt() ?? 0,
       samples: samples,
@@ -150,8 +155,7 @@ class Journey {
       ],
       notes: [
         for (final n in (json['notes'] as List? ?? const []))
-          if (n is Map)
-            Loc(n['en'] as String? ?? '', n['ar'] as String? ?? '')
+          if (n is Map) Loc(n['en'] as String? ?? '', n['ar'] as String? ?? '')
       ],
     );
   }
@@ -196,7 +200,9 @@ Future<Journey> recordJourney({
       if (current is String && current.isNotEmpty) screen = current;
 
       final all = framesFromSnapshot(snapshot);
-      final fresh = all.length > seenFrames ? all.sublist(seenFrames) : const <FrameSample>[];
+      final fresh = all.length > seenFrames
+          ? all.sublist(seenFrames)
+          : const <FrameSample>[];
       seenFrames = all.length;
       var lateThisInterval = 0;
       for (final f in fresh) {
@@ -208,7 +214,8 @@ Future<Journey> recordJourney({
       final requests = (net?['requests'] as List? ?? const []).whereType<Map>();
       requestCount = requests.length;
 
-      final exc = (snapshot?['exceptions'] as List? ?? const []).whereType<Map>();
+      final exc =
+          (snapshot?['exceptions'] as List? ?? const []).whereType<Map>();
       exceptionCount = exc.length;
 
       var heap = 0;
@@ -232,7 +239,6 @@ Future<Journey> recordJourney({
       ));
       await Future<void>.delayed(Duration(milliseconds: intervalMs));
     }
-
   } finally {
     await session.close();
   }
@@ -250,7 +256,8 @@ Future<Journey> recordJourney({
     ));
   }
   final exceptions = <({String message, String screen, int atMs})>[];
-  for (final e in (lastSnapshot?['exceptions'] as List? ?? const []).whereType<Map>()) {
+  for (final e
+      in (lastSnapshot?['exceptions'] as List? ?? const []).whereType<Map>()) {
     exceptions.add((
       message: e['message'] as String? ?? '',
       screen: e['screen'] as String? ?? screen,
@@ -268,7 +275,8 @@ Future<Journey> recordJourney({
     requests: requests,
     exceptions: exceptions,
     notes: [
-      Loc('Recorded by polling the VM service every ${intervalMs}ms for '
+      Loc(
+          'Recorded by polling the VM service every ${intervalMs}ms for '
               '${(clock.elapsedMilliseconds / 1000).toStringAsFixed(0)}s. The polling itself '
               'costs the app a little time, so a session is slightly heavier than an unobserved '
               'run.',
@@ -301,9 +309,12 @@ Report journeyReport(Journey journey, {int refreshHz = 60}) {
 
   final findings = <Finding>[];
   final ranked = byScreenFrames.entries.toList()
-    ..sort((a, b) => b.value.where((ms) => ms > budget).length.compareTo(
-        a.value.where((ms) => ms > budget).length));
-  if (ranked.isNotEmpty && ranked.first.value.where((ms) => ms > budget).isNotEmpty) {
+    ..sort((a, b) => b.value
+        .where((ms) => ms > budget)
+        .length
+        .compareTo(a.value.where((ms) => ms > budget).length));
+  if (ranked.isNotEmpty &&
+      ranked.first.value.where((ms) => ms > budget).isNotEmpty) {
     final worst = ranked.first;
     final janky = worst.value.where((ms) => ms > budget).length;
     findings.add(Finding(
@@ -314,13 +325,14 @@ Report journeyReport(Journey journey, {int refreshHz = 60}) {
       screen: worst.key,
       recommendation: Loc(
         '${worst.key} carries $janky late frame(s) out of ${worst.value.length}. That is where '
-        'the journey hurt, not the average across the session.',
+            'the journey hurt, not the average across the session.',
         '${worst.key} عليها $janky فريم متأخر من ${worst.value.length}. هنا الجلسة وجعت، '
-        'مش في المتوسط على كل الجلسة.',
+            'مش في المتوسط على كل الجلسة.',
       ),
       evidence: {
         'title': Loc('Worst screen in the journey', 'أسوأ شاشة في الجلسة'),
-        'detail': Loc('$janky frame(s) over the ${budget.toStringAsFixed(1)}ms budget',
+        'detail': Loc(
+            '$janky frame(s) over the ${budget.toStringAsFixed(1)}ms budget',
             '$janky فريم فوق ميزانية ${budget.toStringAsFixed(1)} مللي'),
       },
     ));
@@ -346,14 +358,15 @@ Report journeyReport(Journey journey, {int refreshHz = 60}) {
         screen: entry.key,
         recommendation: Loc(
           'The heap grew ${(growth / (1024 * 1024)).toStringAsFixed(1)} MB while '
-          '${entry.key} was on top. A journey is the right place to see this: the same growth '
-          'across five screens is a different problem from growth on one.',
+              '${entry.key} was on top. A journey is the right place to see this: the same growth '
+              'across five screens is a different problem from growth on one.',
           'الذاكرة كبرت ${(growth / (1024 * 1024)).toStringAsFixed(1)} ميجا و${entry.key} '
-          'كانت فوق. الجلسة مكان كويس تشوف ده فيه: نفس النمو على خمس شاشات مشكلة مختلفة عن '
-          'نمو على شاشة واحدة.',
+              'كانت فوق. الجلسة مكان كويس تشوف ده فيه: نفس النمو على خمس شاشات مشكلة مختلفة عن '
+              'نمو على شاشة واحدة.',
         ),
         evidence: {
-          'title': Loc('Heap growth on ${entry.key}', 'نمو الذاكرة على ${entry.key}'),
+          'title': Loc(
+              'Heap growth on ${entry.key}', 'نمو الذاكرة على ${entry.key}'),
           'detail': Loc('+${(growth / (1024 * 1024)).toStringAsFixed(1)} MB',
               '+${(growth / (1024 * 1024)).toStringAsFixed(1)} ميجا'),
         },
@@ -386,13 +399,14 @@ Report journeyReport(Journey journey, {int refreshHz = 60}) {
       screen: r.screen,
       recommendation: Loc(
         '${r.url} took ${r.ms}ms while ${r.screen} was on top. In a journey, that is the frame '
-        'the user was staring at.',
+            'the user was staring at.',
         '${r.url} خد ${r.ms} مللي و${r.screen} كانت فوق. في الجلسة، ده الفريم اللي المستخدم '
-        'كان بيبص عليه.',
+            'كان بيبص عليه.',
       ),
       evidence: {
         'title': Loc('Slow request in the journey', 'طلب بطيء في الجلسة'),
-        'detail': Loc('${r.ms}ms · ${r.bytes} bytes', '${r.ms} مللي · ${r.bytes} بايت'),
+        'detail': Loc(
+            '${r.ms}ms · ${r.bytes} bytes', '${r.ms} مللي · ${r.bytes} بايت'),
       },
     ));
   }
@@ -402,19 +416,23 @@ Report journeyReport(Journey journey, {int refreshHz = 60}) {
     titleEn: 'Journey: ${journey.name}',
     titleAr: 'الجلسة: ${journey.name}',
     summary: [
-      Loc('Recorded ${journey.seconds.toStringAsFixed(0)}s at ${journey.intervalMs}ms intervals '
+      Loc(
+          'Recorded ${journey.seconds.toStringAsFixed(0)}s at ${journey.intervalMs}ms intervals '
               '· ${journey.samples.length} samples · ${journey.frames.length} frames',
           'اتسجلت ${journey.seconds.toStringAsFixed(0)} ثانية كل ${journey.intervalMs} مللي · '
               '${journey.samples.length} عيّنة · ${journey.frames.length} فريم'),
-      Loc('Screens in the journey: ${allScreens.length} · '
+      Loc(
+          'Screens in the journey: ${allScreens.length} · '
               '${journey.exceptions.length} exception(s) · ${journey.requests.length} request(s)',
           'الشاشات في الجلسة: ${byScreenFrames.length} · ${journey.exceptions.length} استثناء · '
               '${journey.requests.length} طلب'),
-      Loc('Each timeline row is one interval: the frames that arrived in it and how many of '
+      Loc(
+          'Each timeline row is one interval: the frames that arrived in it and how many of '
               'those were late. The totals are in the last row and in the per-screen table.',
           'كل سطر في الخط الزمني فترة واحدة: الفريمات اللي وصلت فيها وكام واحد منهم اتأخر. '
               'الإجمالي في آخر سطر وفي جدول الشاشات.'),
-      Loc('Frames are attributed to the screen that was on top when the sample saw them, so '
+      Loc(
+          'Frames are attributed to the screen that was on top when the sample saw them, so '
               'a transition can land on either side. The totals are exact; the split during a '
               'route change is approximate, and this is why.',
           'الفريمات بتتنسل للشاشة اللي كانت فوق وقت العيّنة، فانتقال ممكن يتحسب على أي ناحية. '
@@ -458,12 +476,14 @@ String _timelineTable(Journey journey, {required bool arabic}) {
       : '| t | Screen | Frames in this interval | Late in this interval | Heap |');
   b.writeln('|---|---|---|---|---|');
   for (final s in journey.samples.take(30)) {
-    b.writeln('| ${(s.atMs / 1000).toStringAsFixed(1)}s | ${s.screen} | ${s.frames} | '
+    b.writeln(
+        '| ${(s.atMs / 1000).toStringAsFixed(1)}s | ${s.screen} | ${s.frames} | '
         '${s.janky} | ${(s.heapBytes / (1024 * 1024)).toStringAsFixed(1)} MB |');
   }
   final totalFrames = journey.samples.fold<int>(0, (sum, s) => sum + s.frames);
   final totalLate = journey.samples.fold<int>(0, (sum, s) => sum + s.janky);
-  b.writeln('| ${arabic ? 'الإجمالي' : 'total'} | | $totalFrames | $totalLate | |');
+  b.writeln(
+      '| ${arabic ? 'الإجمالي' : 'total'} | | $totalFrames | $totalLate | |');
   if (journey.samples.length > 30) {
     b.writeln();
     b.writeln(arabic

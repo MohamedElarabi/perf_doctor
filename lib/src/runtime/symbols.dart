@@ -31,8 +31,11 @@ class SymbolTable {
 
   static SymbolTable read(String path) {
     final bytes = File(path).readAsBytesSync();
-    if (bytes.length < 64 || bytes[0] != 0x7f || bytes[1] != 0x45 ||
-        bytes[2] != 0x4c || bytes[3] != 0x46) {
+    if (bytes.length < 64 ||
+        bytes[0] != 0x7f ||
+        bytes[1] != 0x45 ||
+        bytes[2] != 0x4c ||
+        bytes[3] != 0x46) {
       throw FormatException(
           '$path is not an ELF symbol file. Flutter writes app.android-arm64.symbols '
           'and similar files; pass one of those.');
@@ -40,17 +43,31 @@ class SymbolTable {
     final is64 = bytes[4] == 2;
     final little = bytes[5] == 1;
     final data = ByteData.sublistView(bytes);
-    int u16(int o) => little ? data.getUint16(o, Endian.little) : data.getUint16(o, Endian.big);
-    int u32(int o) => little ? data.getUint32(o, Endian.little) : data.getUint32(o, Endian.big);
-    int u64(int o) => little ? data.getUint64(o, Endian.little) : data.getUint64(o, Endian.big);
+    int u16(int o) => little
+        ? data.getUint16(o, Endian.little)
+        : data.getUint16(o, Endian.big);
+    int u32(int o) => little
+        ? data.getUint32(o, Endian.little)
+        : data.getUint32(o, Endian.big);
+    int u64(int o) => little
+        ? data.getUint64(o, Endian.little)
+        : data.getUint64(o, Endian.big);
 
     final shoff = is64 ? u64(0x28) : u32(0x20);
     final shentsize = u16(is64 ? 0x3a : 0x2e);
     final shnum = u16(is64 ? 0x3c : 0x30);
     final shstrndx = u16(is64 ? 0x3e : 0x32);
 
-    List<({int name, int type, int offset, int size, int link, int entsize})> sections() {
-      final out = <({int name, int type, int offset, int size, int link, int entsize})>[];
+    List<({int name, int type, int offset, int size, int link, int entsize})>
+        sections() {
+      final out = <({
+        int name,
+        int type,
+        int offset,
+        int size,
+        int link,
+        int entsize
+      })>[];
       for (var i = 0; i < shnum; i++) {
         final o = shoff + i * shentsize;
         if (is64) {
@@ -82,7 +99,8 @@ class SymbolTable {
       while (end < bytes.length && bytes[end] != 0) {
         end++;
       }
-      return utf8.decode(bytes.sublist(base + offset, end), allowMalformed: true);
+      return utf8.decode(bytes.sublist(base + offset, end),
+          allowMalformed: true);
     }
 
     final shstr = secs[shstrndx];
@@ -206,10 +224,10 @@ Report symbolsReport({
           confidence: Confidence.proven,
           recommendation: Loc(
             'Address 0x${r.address.toRadixString(16)} is not covered by this symbol file. '
-            'Either the build that produced it is not the build that produced the stack, or the '
-            'address is in a plugin compiled elsewhere.',
+                'Either the build that produced it is not the build that produced the stack, or the '
+                'address is in a plugin compiled elsewhere.',
             'العنوان 0x${r.address.toRadixString(16)} مش موجود في ملف الرموز ده. يا البناء اللي '
-            'طلعه مش نفس البناء اللي طلع الـstack، يا العنوان في plugin اتبنى في مكان تاني.',
+                'طلعه مش نفس البناء اللي طلع الـstack، يا العنوان في plugin اتبنى في مكان تاني.',
           ),
           evidence: {
             'title': Loc('Unresolved address', 'عنوان ماتحلّش'),
@@ -243,7 +261,8 @@ Report symbolsReport({
   );
 }
 
-String _resolvedTable(List<({int address, String? name})> resolved, {required bool arabic}) {
+String _resolvedTable(List<({int address, String? name})> resolved,
+    {required bool arabic}) {
   final b = StringBuffer();
   b.writeln(arabic ? '| العنوان | الدالة |' : '| Address | Function |');
   b.writeln('|---|---|');

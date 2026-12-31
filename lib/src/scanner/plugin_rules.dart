@@ -86,17 +86,20 @@ class DeclarativeRule extends CustomRule {
     }
     final severity = json['severity']?.toString() ?? 'medium';
     if (!const ['high', 'medium', 'low'].contains(severity)) {
-      throw FormatException('rule $code has severity "$severity"; use high, medium or low');
+      throw FormatException(
+          'rule $code has severity "$severity"; use high, medium or low');
     }
     try {
       RegExp(pattern);
     } on FormatException catch (e) {
-      throw FormatException('rule $code has a pattern that does not compile: ${e.message}');
+      throw FormatException(
+          'rule $code has a pattern that does not compile: ${e.message}');
     }
     return DeclarativeRule(
       code: code,
       title: Loc(loc(json['title'], 'en'), loc(json['title'], 'ar')),
-      why: Loc(loc(json['why'] ?? json['message'], 'en'), loc(json['why'] ?? json['message'], 'ar')),
+      why: Loc(loc(json['why'] ?? json['message'], 'en'),
+          loc(json['why'] ?? json['message'], 'ar')),
       severity: severity,
       pattern: pattern,
       filePattern: json['file']?.toString(),
@@ -105,9 +108,12 @@ class DeclarativeRule extends CustomRule {
   }
 
   @override
-  List<CustomHit> check(String relativePath, String source, List<String> lines) {
+  List<CustomHit> check(
+      String relativePath, String source, List<String> lines) {
     final filePattern = this.filePattern;
-    if (filePattern != null && !RegExp(filePattern).hasMatch(relativePath)) return const [];
+    if (filePattern != null && !RegExp(filePattern).hasMatch(relativePath)) {
+      return const [];
+    }
     final hits = <CustomHit>[];
     for (var i = 0; i < lines.length; i++) {
       final match = _regex.firstMatch(lines[i]);
@@ -125,8 +131,11 @@ class DeclarativeRule extends CustomRule {
 
 /// Reads `.perf_doctor/rules.json` (or the path given), returning the rules and
 /// anything that was wrong with the file.
-({List<CustomRule> rules, List<Loc> notes}) readCustomRules(String? path, String root) {
-  final file = path != null ? File(path) : File(p.join(root, '.perf_doctor', 'rules.json'));
+({List<CustomRule> rules, List<Loc> notes}) readCustomRules(
+    String? path, String root) {
+  final file = path != null
+      ? File(path)
+      : File(p.join(root, '.perf_doctor', 'rules.json'));
   if (!file.existsSync()) return (rules: const [], notes: const []);
   final notes = <Loc>[];
   try {

@@ -20,7 +20,9 @@ import '../model/issue.dart';
 class Suppressions {
   const Suppressions(this.fileRules, this.fileWide);
 
-  const Suppressions.empty() : fileRules = const [], fileWide = const {};
+  const Suppressions.empty()
+      : fileRules = const [],
+        fileWide = const {};
 
   /// (code, path prefix) pairs from the ignore file.
   final List<(String, String?)> fileRules;
@@ -36,7 +38,9 @@ class Suppressions {
     for (final (ruleCode, prefix) in fileRules) {
       if (ruleCode != code) continue;
       if (prefix == null || rel == prefix || rel.startsWith(prefix)) {
-        return prefix == null ? 'ignore file: $code' : 'ignore file: $code $prefix';
+        return prefix == null
+            ? 'ignore file: $code'
+            : 'ignore file: $code $prefix';
       }
     }
 
@@ -112,7 +116,8 @@ Suppressions loadSuppressions(String root) {
       final idx = text.indexOf('perf_doctor:ignore-file');
       if (idx < 0) continue;
       final end = text.indexOf('\n', idx);
-      final codes = Suppressions._codes(text.substring(idx, end < 0 ? text.length : end));
+      final codes =
+          Suppressions._codes(text.substring(idx, end < 0 ? text.length : end));
       if (codes.isEmpty) continue;
       final rel = p.relative(e.path, from: root).replaceAll(r'\', '/');
       for (final c in codes) {

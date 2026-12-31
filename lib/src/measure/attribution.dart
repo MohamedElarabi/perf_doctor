@@ -36,7 +36,8 @@ Map<String, WidgetLocation> parseInspectorTree(String json) {
         final file = location['file'];
         final line = location['line'];
         if (file is String && line is num && !out.containsKey(description)) {
-          out[description] = WidgetLocation(description, _shorten(file), line.toInt());
+          out[description] =
+              WidgetLocation(description, _shorten(file), line.toInt());
         }
       }
       final children = node['children'];
@@ -81,7 +82,10 @@ Future<Map<String, WidgetLocation>> fetchWidgetLocations(
     final response = await service.callServiceExtension(
       'ext.flutter.inspector.getRootWidgetTree',
       isolateId: isolateId,
-      args: <String, String>{'objectGroup': 'perf_doctor', 'groupName': 'perf_doctor'},
+      args: <String, String>{
+        'objectGroup': 'perf_doctor',
+        'groupName': 'perf_doctor'
+      },
     );
     final result = response.json?['result'];
     if (result is String) return parseInspectorTree(result);

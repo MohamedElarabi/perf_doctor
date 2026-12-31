@@ -82,7 +82,8 @@ String renderReport(Report report, {required bool arabic}) {
   }
   b.writeln();
 
-  final findings = [...report.findings]..sort((a, b) => a.rank.compareTo(b.rank));
+  final findings = [...report.findings]
+    ..sort((a, b) => a.rank.compareTo(b.rank));
   if (report.showFindingTable && findings.isNotEmpty) {
     b.writeln('## ${arabic ? 'النتائج' : 'Findings'}');
     b.writeln();
@@ -92,7 +93,10 @@ String renderReport(Report report, {required bool arabic}) {
     b.writeln('|---|---|---|---|---|---|');
     for (var i = 0; i < findings.length; i++) {
       final f = findings[i];
-      final where = f.location?.address ?? (f.screen != null ? '${arabic ? 'شاشة' : 'screen'} ${f.screen}' : '-');
+      final where = f.location?.address ??
+          (f.screen != null
+              ? '${arabic ? 'شاشة' : 'screen'} ${f.screen}'
+              : '-');
       final rec = arabic ? f.recommendation.ar : f.recommendation.en;
       b.writeln('| ${i + 1} | ${f.type} | ${f.severity} | '
           '${arabic ? confidenceAr[f.confidence] : confidenceEn[f.confidence]} | '
@@ -157,7 +161,9 @@ String _findingDetail(Finding f, {required bool arabic}) {
   b.writeln('- ${arabic ? 'الثقة' : 'Confidence'}: $conf');
   if (why != null) b.writeln('- ${arabic ? 'ليه' : 'Why'}: $why');
   if (detail != null) b.writeln('- ${arabic ? 'التفاصيل' : 'Detail'}: $detail');
-  if (leftAlone != null) b.writeln('- ${arabic ? 'مش هتتصلح لوحدها' : 'Left alone'}: $leftAlone');
+  if (leftAlone != null) {
+    b.writeln('- ${arabic ? 'مش هتتصلح لوحدها' : 'Left alone'}: $leftAlone');
+  }
   b.writeln();
   return b.toString();
 }
@@ -177,7 +183,8 @@ Map<String, Object?> reportJson(Report report) => {
       'notes': Loc.listToJson(report.notes),
     };
 
-String encodeJson(Object? value) => const JsonEncoder.withIndent('  ').convert(value);
+String encodeJson(Object? value) =>
+    const JsonEncoder.withIndent('  ').convert(value);
 
 /// SARIF 2.1.0, for GitHub code scanning and GitLab's SAST report.
 ///
@@ -185,7 +192,8 @@ String encodeJson(Object? value) => const JsonEncoder.withIndent('  ').convert(v
 /// around source locations, and inventing one for a size cause would be worse
 /// than leaving it to the JSON report.
 Map<String, Object?> sarifReport(Report report, {String? uriBase}) {
-  final withLocation = report.findings.where((f) => f.location != null).toList();
+  final withLocation =
+      report.findings.where((f) => f.location != null).toList();
   final ruleIds = <String>{for (final f in withLocation) f.id};
   return {
     'version': '2.1.0',
@@ -226,7 +234,8 @@ Map<String, Object?> sarifReport(Report report, {String? uriBase}) {
                     'artifactLocation': {'uri': f.location!.file},
                     'region': {
                       'startLine': f.location!.line,
-                      if (f.location!.column != null) 'startColumn': f.location!.column,
+                      if (f.location!.column != null)
+                        'startColumn': f.location!.column,
                     },
                   }
                 }

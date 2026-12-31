@@ -69,12 +69,14 @@ class Baseline {
     final file = File(p.join(root, '.perf_doctor', 'baseline.json'));
     if (!file.existsSync()) return null;
     try {
-      final data = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+      final data =
+          (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
       final findings = (data['findings'] as List? ?? const [])
           .whereType<Map>()
           .map((m) => m.cast<String, Object?>())
           .toList();
-      final toolchain = (data['toolchain'] as Map?)?.cast<String, Object?>() ?? const {};
+      final toolchain =
+          (data['toolchain'] as Map?)?.cast<String, Object?>() ?? const {};
       return Baseline(
         findings: findings,
         ruleset: data['ruleset'] as String? ?? 'unknown',
@@ -182,7 +184,8 @@ BaselineComparison compareToBaseline(
         (c) => c.name == old['confidence'],
         orElse: () => Confidence.likely,
       ),
-      recommendation: const Loc('No longer found by the scanner.', 'مبقاش موجود في الفحص.'),
+      recommendation:
+          const Loc('No longer found by the scanner.', 'مبقاش موجود في الفحص.'),
       location: Location(
         file: ((old['location'] as Map)['file'] ?? '') as String,
         line: ((old['location'] as Map)['line'] ?? 0) as int,
@@ -206,7 +209,9 @@ BaselineComparison compareToBaseline(
       'نسخة Flutter اتغيرت بعد البيزلاين (${baseline.flutterVersion} -> $currentFlutter).',
     ));
   }
-  if (buildMode != null && baseline.buildMode != null && buildMode != baseline.buildMode) {
+  if (buildMode != null &&
+      baseline.buildMode != null &&
+      buildMode != baseline.buildMode) {
     reasons.add(Loc(
       'Build mode changed since this baseline (${baseline.buildMode} -> $buildMode).',
       'نوع البناء اتغير بعد البيزلاين (${baseline.buildMode} -> $buildMode).',

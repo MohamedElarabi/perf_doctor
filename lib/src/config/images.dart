@@ -36,7 +36,8 @@ class ImageResize {
   final String format;
 
   int get savedBytes => beforeBytes - afterBytes;
-  double get savedPercent => beforeBytes == 0 ? 0 : savedBytes * 100 / beforeBytes;
+  double get savedPercent =>
+      beforeBytes == 0 ? 0 : savedBytes * 100 / beforeBytes;
 
   String get summaryEn =>
       'Resized $path from ${fromWidth}x$fromHeight to ${toWidth}x$toHeight '
@@ -86,23 +87,28 @@ ImageFixResult downscaleImages(
 
   final planned = <(File, ImageResize, List<int>)>[];
   for (final file in candidates) {
-    final resize = _planOne(file, root, maxSide: maxSide, jpegQuality: jpegQuality, maxBytes: maxBytes);
+    final resize = _planOne(file, root,
+        maxSide: maxSide, jpegQuality: jpegQuality, maxBytes: maxBytes);
     if (resize == null) continue;
     planned.add((file, resize.$1, resize.$2));
   }
-  if (planned.isEmpty) return ImageFixResult(resizes: const [], backupDir: null);
+  if (planned.isEmpty) {
+    return ImageFixResult(resizes: const [], backupDir: null);
+  }
 
   // Backup first, always: the originals must exist before anything is written,
   // or `undo` would restore the fixed file over itself.
   String? backupDir;
   if (!dryRun) {
-    backupDir = backupFiles(root, planned.map((x) => x.$2.path).toList(), reason: 'image-fix');
+    backupDir = backupFiles(root, planned.map((x) => x.$2.path).toList(),
+        reason: 'image-fix');
   }
   for (final (file, _, bytes) in planned) {
     if (!dryRun) file.writeAsBytesSync(bytes);
   }
   if (backupDir != null) {
-    recordWrittenHashes(backupDir, root, planned.map((x) => x.$2.path).toList());
+    recordWrittenHashes(
+        backupDir, root, planned.map((x) => x.$2.path).toList());
   }
   return ImageFixResult(
     resizes: [for (final x in planned) x.$2],
@@ -136,7 +142,9 @@ class ImageFixResult {
 
   img.Image? decoded;
   try {
-    decoded = isGif ? img.decodeGif(file.readAsBytesSync()) : img.decodeImage(file.readAsBytesSync());
+    decoded = isGif
+        ? img.decodeGif(file.readAsBytesSync())
+        : img.decodeImage(file.readAsBytesSync());
   } catch (_) {
     return null;
   }
@@ -160,24 +168,36 @@ class ImageFixResult {
       for (final frame in decoded.frames) {
         final resized = scale == 1.0
             ? frame
-            : img.copyResize(frame, width: newW, height: newH, interpolation: img.Interpolation.average);
+            : img.copyResize(frame,
+                width: newW,
+                height: newH,
+                interpolation: img.Interpolation.average);
         encoder.addFrame(resized, duration: frame.frameDuration);
       }
       encoded = encoder.finish()!;
     } else if (isGif) {
       final image = scale == 1.0
           ? decoded
-          : img.copyResize(decoded, width: newW, height: newH, interpolation: img.Interpolation.average);
+          : img.copyResize(decoded,
+              width: newW,
+              height: newH,
+              interpolation: img.Interpolation.average);
       encoded = img.encodeGif(image);
     } else if (isPng) {
       final image = scale == 1.0
           ? decoded
-          : img.copyResize(decoded, width: newW, height: newH, interpolation: img.Interpolation.average);
+          : img.copyResize(decoded,
+              width: newW,
+              height: newH,
+              interpolation: img.Interpolation.average);
       encoded = img.encodePng(image, level: 6);
     } else {
       final image = scale == 1.0
           ? decoded
-          : img.copyResize(decoded, width: newW, height: newH, interpolation: img.Interpolation.average);
+          : img.copyResize(decoded,
+              width: newW,
+              height: newH,
+              interpolation: img.Interpolation.average);
       encoded = img.encodeJpg(image, quality: jpegQuality);
     }
   } catch (_) {
@@ -205,7 +225,8 @@ class ImageFixResult {
 
 /// Images inside a built artifact, largest first. Used by the size report to say
 /// where the asset weight is without unpacking anything.
-List<MapEntry<String, int>> artifactImages(List<MapEntry<String, int>> entries) {
+List<MapEntry<String, int>> artifactImages(
+    List<MapEntry<String, int>> entries) {
   final images = entries
       .where((e) => _isImage(e.key) && e.key.contains('flutter_assets'))
       .where((e) => e.value > 100 * 1000)

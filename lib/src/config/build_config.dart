@@ -38,7 +38,8 @@ class ConfigOptions {
   bool mayRemove(String path) => allowDelete || allowlist.contains(path);
 }
 
-ConfigResult analyzeConfig(String root, {ConfigOptions options = const ConfigOptions()}) {
+ConfigResult analyzeConfig(String root,
+    {ConfigOptions options = const ConfigOptions()}) {
   final issues = <Issue>[];
   final changes = <FileChange>[];
   final notes = <Loc>[];
@@ -54,7 +55,8 @@ ConfigResult analyzeConfig(String root, {ConfigOptions options = const ConfigOpt
 
 // --- Android release settings ----------------------------------------------
 
-void _gradle(String root, List<Issue> issues, List<FileChange> changes, List<Loc> notes) {
+void _gradle(String root, List<Issue> issues, List<FileChange> changes,
+    List<Loc> notes) {
   final candidates = [
     p.join(root, 'android', 'app', 'build.gradle'),
     p.join(root, 'android', 'app', 'build.gradle.kts'),
@@ -67,7 +69,8 @@ void _gradle(String root, List<Issue> issues, List<FileChange> changes, List<Loc
     }
   }
   if (path == null) {
-    notes.add(const Loc('No android/app/build.gradle found, so the release settings were not checked.',
+    notes.add(const Loc(
+        'No android/app/build.gradle found, so the release settings were not checked.',
         'مفيش android/app/build.gradle، فإعدادات الـrelease ما اتفحصتش.'));
     return;
   }
@@ -81,7 +84,8 @@ void _gradle(String root, List<Issue> issues, List<FileChange> changes, List<Loc
         '$rel مفيهوش بلوك buildTypes؛ إعدادات الـrelease ما اتلمستش.'));
     return;
   }
-  final releaseMatch = RegExp(r'release\s*\{').firstMatch(source.substring(releaseIndex));
+  final releaseMatch =
+      RegExp(r'release\s*\{').firstMatch(source.substring(releaseIndex));
   if (releaseMatch == null) {
     notes.add(Loc('$rel has no release buildType; release settings left alone.',
         '$rel مفيهوش buildType اسمه release؛ إعدادات الـrelease ما اتلمستش.'));
@@ -91,32 +95,43 @@ void _gradle(String root, List<Issue> issues, List<FileChange> changes, List<Loc
   final releaseStart = releaseIndex + releaseMatch.end;
   final releaseEnd = _matchingBrace(source, releaseStart - 1);
   if (releaseEnd < 0) {
-    notes.add(Loc('$rel: could not read the release block; release settings left alone.',
+    notes.add(Loc(
+        '$rel: could not read the release block; release settings left alone.',
         '$rel: مقدرتش أقرأ بلوك الـrelease؛ إعدادات الـrelease ما اتلمستش.'));
     return;
   }
   final block = source.substring(releaseStart, releaseEnd);
 
   final hasMinify = RegExp(r'minifyEnabled|isMinifyEnabled').hasMatch(block);
-  final hasShrink = RegExp(r'shrinkResources|isShrinkResources').hasMatch(block);
+  final hasShrink =
+      RegExp(r'shrinkResources|isShrinkResources').hasMatch(block);
   if (hasMinify && hasShrink) return;
 
   final indent = '${_indentOf(source, releaseKeyword)}    ';
   final added = <String>[];
   if (!hasMinify) {
-    added.add(isKotlin ? '${indent}isMinifyEnabled = true' : '${indent}minifyEnabled true');
+    added.add(isKotlin
+        ? '${indent}isMinifyEnabled = true'
+        : '${indent}minifyEnabled true');
   }
   if (!hasShrink) {
-    added.add(isKotlin ? '${indent}isShrinkResources = true' : '${indent}shrinkResources true');
+    added.add(isKotlin
+        ? '${indent}isShrinkResources = true'
+        : '${indent}shrinkResources true');
   }
-  final after = source.replaceRange(releaseStart, releaseStart, '\n${added.join('\n')}');
+  final after =
+      source.replaceRange(releaseStart, releaseStart, '\n${added.join('\n')}');
   changes.add(FileChange(
     path: rel,
     before: source,
     after: after,
     rules: const ['BUILD001'],
-    summariesEn: ['Enabled ${added.map((a) => a.trim()).join(' and ')} in the release buildType'],
-    summariesAr: ['اتشغّل ${added.map((a) => a.trim()).join(' و')} في buildType اسمه release'],
+    summariesEn: [
+      'Enabled ${added.map((a) => a.trim()).join(' and ')} in the release buildType'
+    ],
+    summariesAr: [
+      'اتشغّل ${added.map((a) => a.trim()).join(' و')} في buildType اسمه release'
+    ],
   ));
   issues.add(Issue(
     rule: Rules.build001,
@@ -124,8 +139,12 @@ void _gradle(String root, List<Issue> issues, List<FileChange> changes, List<Loc
     line: _lineOf(source, releaseStart),
     column: 1,
     snippet: 'release { ... }',
-    detailEn: hasMinify ? 'shrinkResources is missing' : 'minifyEnabled and shrinkResources are missing',
-    detailAr: hasMinify ? 'shrinkResources ناقص' : 'minifyEnabled و shrinkResources ناقصين',
+    detailEn: hasMinify
+        ? 'shrinkResources is missing'
+        : 'minifyEnabled and shrinkResources are missing',
+    detailAr: hasMinify
+        ? 'shrinkResources ناقص'
+        : 'minifyEnabled و shrinkResources ناقصين',
   ));
 }
 
@@ -151,21 +170,25 @@ String _indentOf(String source, int offset) {
   return source.substring(start, i);
 }
 
-int _lineOf(String source, int offset) => '\n'.allMatches(source.substring(0, offset)).length + 1;
+int _lineOf(String source, int offset) =>
+    '\n'.allMatches(source.substring(0, offset)).length + 1;
 
 // --- iOS release settings ---------------------------------------------------
 
 void _xcode(String root, List<Issue> issues, List<Loc> notes) {
-  final project = File(p.join(root, 'ios', 'Runner.xcodeproj', 'project.pbxproj'));
+  final project =
+      File(p.join(root, 'ios', 'Runner.xcodeproj', 'project.pbxproj'));
   if (!project.existsSync()) {
-    notes.add(const Loc('No ios/Runner.xcodeproj found, so the iOS release settings were not checked.',
+    notes.add(const Loc(
+        'No ios/Runner.xcodeproj found, so the iOS release settings were not checked.',
         'مفيش ios/Runner.xcodeproj، فإعدادات release للـiOS ما اتفحصتش.'));
     return;
   }
   final source = project.readAsStringSync();
   final releaseBlocks = RegExp(r'buildSettings\s*=\s*\{').allMatches(source);
   if (releaseBlocks.isEmpty) {
-    notes.add(const Loc('ios/Runner.xcodeproj has no buildSettings blocks; left alone.',
+    notes.add(const Loc(
+        'ios/Runner.xcodeproj has no buildSettings blocks; left alone.',
         'ios/Runner.xcodeproj مفيهوش بلوكات buildSettings؛ ما اتلمسش.'));
     return;
   }
@@ -188,7 +211,8 @@ void _xcode(String root, List<Issue> issues, List<Loc> notes) {
     }
   }
   if (checked == 0) {
-    notes.add(const Loc('No Release configuration was found in project.pbxproj; iOS settings left alone.',
+    notes.add(const Loc(
+        'No Release configuration was found in project.pbxproj; iOS settings left alone.',
         'مفيش configuration اسمها Release في project.pbxproj؛ إعدادات iOS ما اتلمستش.'));
     return;
   }
@@ -228,7 +252,9 @@ Set<String> _dartStringLiterals(String root, List<Loc> notes) {
 bool _referenced(Set<String> literals, String path) {
   final name = p.basename(path);
   for (final literal in literals) {
-    if (literal == path || literal.endsWith('/$name') || literal == name) return true;
+    if (literal == path || literal.endsWith('/$name') || literal == name) {
+      return true;
+    }
     if (literal.contains(name)) return true;
   }
   return false;
@@ -250,7 +276,8 @@ void _pubspec(
   try {
     doc = loadYaml(source);
   } catch (e) {
-    notes.add(Loc('pubspec.yaml did not parse ($e); assets and fonts left alone.',
+    notes.add(Loc(
+        'pubspec.yaml did not parse ($e); assets and fonts left alone.',
         'pubspec.yaml ما اتحللش ($e)؛ الأصول والخطوط ما اتلمستش.'));
     return;
   }
@@ -269,7 +296,8 @@ void _pubspec(
       final name = family['family']?.toString();
       if (name == null) continue;
       if (literals.any((l) => l.contains(name))) continue;
-      final start = _findLine(lines, RegExp('^\\s*-\\s*family:\\s*$name\\s*\$'));
+      final start =
+          _findLine(lines, RegExp('^\\s*-\\s*family:\\s*$name\\s*\$'));
       if (start < 0) continue;
       var end = start + 1;
       final indent = _leadingSpaces(lines[start]);
@@ -278,7 +306,10 @@ void _pubspec(
           end++;
           continue;
         }
-        if (_leadingSpaces(lines[end]) <= indent && lines[end].trim().startsWith('- ')) break;
+        if (_leadingSpaces(lines[end]) <= indent &&
+            lines[end].trim().startsWith('- ')) {
+          break;
+        }
         if (_leadingSpaces(lines[end]) < indent) break;
         end++;
       }
@@ -318,7 +349,8 @@ void _pubspec(
     for (final asset in assets) {
       final path = asset?.toString();
       if (path == null) continue;
-      final line = _findLine(lines, RegExp('^\\s*-\\s*${RegExp.escape(path)}\\s*\$'));
+      final line =
+          _findLine(lines, RegExp('^\\s*-\\s*${RegExp.escape(path)}\\s*\$'));
       if (line < 0) continue;
       final isDirectory = Directory(p.join(root, path)).existsSync();
       if (isDirectory) {
@@ -327,7 +359,8 @@ void _pubspec(
             .whereType<File>()
             .map((f) => p.relative(f.path, from: root).replaceAll(r'\', '/'))
             .toList();
-        final unreferenced = files.where((f) => !_referenced(literals, f)).toList();
+        final unreferenced =
+            files.where((f) => !_referenced(literals, f)).toList();
         if (unreferenced.isNotEmpty) {
           issues.add(Issue(
             rule: Rules.build004,
@@ -335,9 +368,11 @@ void _pubspec(
             line: line + 1,
             column: 1,
             snippet: '- $path',
-            detailEn: '${unreferenced.length} of ${files.length} files in this directory are never '
+            detailEn:
+                '${unreferenced.length} of ${files.length} files in this directory are never '
                 'named in code (${unreferenced.take(3).join(', ')})',
-            detailAr: '${unreferenced.length} من ${files.length} ملف في المجلد ده مش مذكورين في الكود',
+            detailAr:
+                '${unreferenced.length} من ${files.length} ملف في المجلد ده مش مذكورين في الكود',
           ));
         }
         continue;
@@ -383,11 +418,11 @@ void _pubspec(
   if (keptUnreferenced.isNotEmpty) {
     notes.add(Loc(
         '${keptUnreferenced.length} unreferenced asset(s) kept: a code search cannot see a path '
-        'built at runtime, generated code, a JSON config or a remote flag. Add a path to '
-        '.perf_doctor/allow-delete, or run with --force, to remove them.',
+            'built at runtime, generated code, a JSON config or a remote flag. Add a path to '
+            '.perf_doctor/allow-delete, or run with --force, to remove them.',
         '${keptUnreferenced.length} أصل مش مستخدم اتحفظ: البحث في الكود مش شايف المسارات '
-        'المبنية وقت التشغيل ولا الكود المولّد ولا ملفات JSON ولا الإعدادات البعيدة. ضيف المسار '
-        'في .perf_doctor/allow-delete أو شغّل --force لو عايز تشيلهم.'));
+            'المبنية وقت التشغيل ولا الكود المولّد ولا ملفات JSON ولا الإعدادات البعيدة. ضيف المسار '
+            'في .perf_doctor/allow-delete أو شغّل --force لو عايز تشيلهم.'));
   }
   if (deleteLines.isEmpty) return;
   final kept = <String>[];
@@ -399,11 +434,14 @@ void _pubspec(
     before: source,
     after: kept.join('\n'),
     rules: ['BUILD002', 'BUILD003'],
-    summariesEn: ['Removed ${deleteLines.length} unused line(s) from pubspec.yaml'],
+    summariesEn: [
+      'Removed ${deleteLines.length} unused line(s) from pubspec.yaml'
+    ],
     summariesAr: ['اتشال ${deleteLines.length} سطر مش مستخدم من pubspec.yaml'],
   ));
   if (moves.isNotEmpty) {
-    notes.add(Loc('${moves.length} file(s) will be moved to .perf_doctor/removed/ instead of deleted.',
+    notes.add(Loc(
+        '${moves.length} file(s) will be moved to .perf_doctor/removed/ instead of deleted.',
         '${moves.length} ملف هيتنقل لـ.perf_doctor/removed/ بدل ما يتمسح.'));
   }
 }
@@ -447,8 +485,12 @@ echo "Symbols are in build/symbols - keep them, they are what makes a stack trac
     before: '',
     after: script,
     rules: const ['BUILD001'],
-    summariesEn: ['Added scripts/build_release.sh: obfuscate, split debug info, tree-shake icons'],
-    summariesAr: ['اتضاف scripts/build_release.sh: تشويش الأسماء وفصل معلومات التصحيح وتشذيب الأيقونات'],
+    summariesEn: [
+      'Added scripts/build_release.sh: obfuscate, split debug info, tree-shake icons'
+    ],
+    summariesAr: [
+      'اتضاف scripts/build_release.sh: تشويش الأسماء وفصل معلومات التصحيح وتشذيب الأيقونات'
+    ],
   ));
 }
 
@@ -469,7 +511,8 @@ String applyConfigChanges(String root, List<FileChange> changes) {
     live.parent.createSync(recursive: true);
     live.writeAsStringSync(c.after);
   }
-  File(p.join(backupDir, 'manifest.json')).writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
+  File(p.join(backupDir, 'manifest.json'))
+      .writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
     'createdAt': DateTime.now().toIso8601String(),
     'root': root,
     'kind': 'config',
@@ -479,16 +522,19 @@ String applyConfigChanges(String root, List<FileChange> changes) {
 }
 
 /// Config findings and changes, in the same two languages as the rest.
-String renderConfigReport(String root, ConfigResult result, {required bool arabic}) {
+String renderConfigReport(String root, ConfigResult result,
+    {required bool arabic}) {
   final b = StringBuffer();
   if (arabic) {
     b.writeln('# إعدادات البناء');
     b.writeln();
     b.writeln('- المشروع: `$root`');
-    b.writeln('- مشاكل: ${result.issues.length} · تعديلات جاهزة: ${result.changes.length}');
+    b.writeln(
+        '- مشاكل: ${result.issues.length} · تعديلات جاهزة: ${result.changes.length}');
     b.writeln();
     for (final i in result.issues) {
-      b.writeln('### `${i.file}:${i.line}` · **${i.rule.code}** · ${i.rule.titleAr}');
+      b.writeln(
+          '### `${i.file}:${i.line}` · **${i.rule.code}** · ${i.rule.titleAr}');
       b.writeln();
       b.writeln('- التفاصيل: ${i.detailAr ?? ''}');
       b.writeln('- الإصلاح: ${i.rule.fixAr}');
@@ -510,10 +556,12 @@ String renderConfigReport(String root, ConfigResult result, {required bool arabi
     b.writeln('# Build configuration');
     b.writeln();
     b.writeln('- Project: `$root`');
-    b.writeln('- Issues: ${result.issues.length} · ready changes: ${result.changes.length}');
+    b.writeln(
+        '- Issues: ${result.issues.length} · ready changes: ${result.changes.length}');
     b.writeln();
     for (final i in result.issues) {
-      b.writeln('### `${i.file}:${i.line}` · **${i.rule.code}** · ${i.rule.titleEn}');
+      b.writeln(
+          '### `${i.file}:${i.line}` · **${i.rule.code}** · ${i.rule.titleEn}');
       b.writeln();
       b.writeln('- Detail: ${i.detailEn ?? ''}');
       b.writeln('- Fix: ${i.rule.fixEn}');

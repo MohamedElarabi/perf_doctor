@@ -4,20 +4,24 @@ import 'package:test/test.dart';
 void main() {
   group('noise floor', () {
     test('a change inside the spread is not called anything', () {
-      final a = assessRuns('HomePage p95Ms', [16.2, 16.9, 16.4], [16.5, 17.1, 16.6]);
+      final a =
+          assessRuns('HomePage p95Ms', [16.2, 16.9, 16.4], [16.5, 17.1, 16.6]);
       expect(a.noise, closeTo(0.7, 0.001));
       expect(a.verdict, NoiseVerdict.noMeasurableChange);
       expect(a.reason, contains('inside'));
     });
 
     test('a change above the spread is a regression', () {
-      final a = assessRuns('HomePage p95Ms', [16.0, 16.1, 16.05], [24.0, 24.2, 24.1]);
+      final a =
+          assessRuns('HomePage p95Ms', [16.0, 16.1, 16.05], [24.0, 24.2, 24.1]);
       expect(a.verdict, NoiseVerdict.regression);
       expect(a.delta, greaterThan(7));
     });
 
-    test('a change above the spread in the better direction is an improvement', () {
-      final a = assessRuns('HomePage p95Ms', [24.0, 24.2, 24.1], [16.0, 16.1, 16.05]);
+    test('a change above the spread in the better direction is an improvement',
+        () {
+      final a =
+          assessRuns('HomePage p95Ms', [24.0, 24.2, 24.1], [16.0, 16.1, 16.05]);
       expect(a.verdict, NoiseVerdict.improvement);
     });
 

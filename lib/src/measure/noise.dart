@@ -106,14 +106,17 @@ NoiseAssessment assessRuns(
   final String? reason;
   if (delta.abs() <= noise) {
     verdict = NoiseVerdict.noMeasurableChange;
-    reason = 'The change of ${_ms(delta)} is inside the ${_ms(noise)} spread of '
+    reason =
+        'The change of ${_ms(delta)} is inside the ${_ms(noise)} spread of '
         'repeated runs, so it is not called either way.';
   } else if (delta > 0) {
     verdict = NoiseVerdict.regression;
-    reason = '${_ms(delta)} slower, above the ${_ms(noise)} spread of repeated runs.';
+    reason =
+        '${_ms(delta)} slower, above the ${_ms(noise)} spread of repeated runs.';
   } else {
     verdict = NoiseVerdict.improvement;
-    reason = '${_ms(-delta)} faster, above the ${_ms(noise)} spread of repeated runs.';
+    reason =
+        '${_ms(-delta)} faster, above the ${_ms(noise)} spread of repeated runs.';
   }
 
   return NoiseAssessment(
@@ -129,7 +132,8 @@ NoiseAssessment assessRuns(
 }
 
 /// Pulls one metric out of a `benchmark --json` file's `runs` array.
-List<double> runsOf(Map<String, Object?> json, String metric, {String? scenario}) {
+List<double> runsOf(Map<String, Object?> json, String metric,
+    {String? scenario}) {
   final runs = json['runs'];
   if (runs is! List) return const [];
   final out = <double>[];

@@ -52,10 +52,13 @@ class VmSession {
     try {
       final flags = await service.getFlagList();
       for (final flag in flags.flags ?? const <Flag>[]) {
-        if (flag.name == 'enable-asserts') asserts = flag.valueAsString == 'true';
+        if (flag.name == 'enable-asserts') {
+          asserts = flag.valueAsString == 'true';
+        }
       }
     } catch (_) {
-      notes.add(const Loc('Could not read the VM flags, so the build mode is unknown.',
+      notes.add(const Loc(
+          'Could not read the VM flags, so the build mode is unknown.',
           'مقدرتش أقرأ VM flags، فنوع البناء مش معروف.'));
     }
     return VmSession._(service, chosen, asserts, notes);
@@ -75,13 +78,16 @@ class VmSession {
       final isolateFull = await service.getIsolate(isolate.id!);
       final extensions = isolateFull.extensionRPCs ?? const <String>[];
       if (!extensions.contains('ext.perf_doctor.snapshot')) return null;
-      final response = await service.callServiceExtension('ext.perf_doctor.snapshot',
+      final response = await service.callServiceExtension(
+          'ext.perf_doctor.snapshot',
           isolateId: isolate.id);
       final json = response.json;
       if (json == null) return null;
-      return (json['data'] as Map?)?.cast<String, Object?>() ?? json.cast<String, Object?>();
+      return (json['data'] as Map?)?.cast<String, Object?>() ??
+          json.cast<String, Object?>();
     } catch (e) {
-      notes.add(Loc('ext.perf_doctor.snapshot failed: $e', 'ext.perf_doctor.snapshot فشل: $e'));
+      notes.add(Loc('ext.perf_doctor.snapshot failed: $e',
+          'ext.perf_doctor.snapshot فشل: $e'));
       return null;
     }
   }
@@ -91,7 +97,8 @@ class VmSession {
       await service.setVMTimelineFlags(const ['Dart', 'Embedder', 'GC']);
       await service.clearVMTimeline();
     } catch (_) {
-      notes.add(const Loc('The timeline streams could not be enabled on this VM.',
+      notes.add(const Loc(
+          'The timeline streams could not be enabled on this VM.',
           'مقدرتش أشغّل timeline streams على الـVM ده.'));
     }
   }
@@ -122,16 +129,19 @@ class VmSession {
 
   /// Current bytes and instance count per class. `gc: true` forces a collection
   /// first, which is what makes two readings comparable.
-  Future<Map<String, ({int bytes, int instances})>> allocations({bool gc = true}) async {
+  Future<Map<String, ({int bytes, int instances})>> allocations(
+      {bool gc = true}) async {
     final out = <String, ({int bytes, int instances})>{};
     try {
       final profile = await service.getAllocationProfile(isolate.id!, gc: gc);
       for (final m in profile.members ?? const <ClassHeapStats>[]) {
         final name = m.classRef?.name ?? '<unknown>';
-        out[name] = (bytes: m.bytesCurrent ?? 0, instances: m.instancesCurrent ?? 0);
+        out[name] =
+            (bytes: m.bytesCurrent ?? 0, instances: m.instancesCurrent ?? 0);
       }
     } catch (e) {
-      notes.add(Loc('Allocation profile read failed: $e', 'قراءة allocation profile فشلت: $e'));
+      notes.add(Loc('Allocation profile read failed: $e',
+          'قراءة allocation profile فشلت: $e'));
     }
     return out;
   }
@@ -147,7 +157,8 @@ class VmSession {
     try {
       return await service.getCpuSamples(isolate.id!, 0, 1 << 50);
     } catch (e) {
-      notes.add(Loc('CPU sample read failed: $e', 'قراءة عينات الـCPU فشلت: $e'));
+      notes.add(
+          Loc('CPU sample read failed: $e', 'قراءة عينات الـCPU فشلت: $e'));
       return null;
     }
   }
@@ -168,7 +179,9 @@ class FrameSample {
 
   /// Which phase owned the frame: what a reader needs to know to fix it.
   String get culprit {
-    if (decodeMs > 0 && decodeMs >= buildMs && decodeMs >= rasterMs) return 'image decode';
+    if (decodeMs > 0 && decodeMs >= buildMs && decodeMs >= rasterMs) {
+      return 'image decode';
+    }
     if (rasterMs > buildMs) return 'raster';
     return 'build';
   }
@@ -188,8 +201,9 @@ List<FrameSample> framesFromTimeline(List<dynamic> events, {List<Loc>? notes}) {
     if (raw is! Map) continue;
     final map = raw.map((k, v) => MapEntry(k.toString(), v));
     final name = (map['name'] ?? '').toString();
-    final args = (map['args'] as Map?)?.map((k, v) => MapEntry(k.toString(), v)) ??
-        const <String, dynamic>{};
+    final args =
+        (map['args'] as Map?)?.map((k, v) => MapEntry(k.toString(), v)) ??
+            const <String, dynamic>{};
     final dur = ((map['dur'] as num?) ?? 0) / 1000.0;
     final ts = ((map['ts'] as num?) ?? 0).toInt();
     if (name == 'Frame' || name.contains('Animator::BeginFrame')) {
@@ -198,13 +212,15 @@ List<FrameSample> framesFromTimeline(List<dynamic> events, {List<Loc>? notes}) {
       start.putIfAbsent(n, () => ts);
       continue;
     }
-    final number = (args['frame_number'] ?? args['frameNumber'] ?? '').toString();
+    final number =
+        (args['frame_number'] ?? args['frameNumber'] ?? '').toString();
     if (number.isEmpty) continue;
     if (name.contains('BUILD') || name == 'Frame') {
       build[number] = (build[number] ?? 0) + dur;
     } else if (name.contains('RASTER')) {
       raster[number] = (raster[number] ?? 0) + dur;
-    } else if (name.contains('DecodeImage') || name.contains('instantiateImageCodec')) {
+    } else if (name.contains('DecodeImage') ||
+        name.contains('instantiateImageCodec')) {
       decode[number] = (decode[number] ?? 0) + dur;
     }
   }

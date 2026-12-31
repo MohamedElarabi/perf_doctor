@@ -56,10 +56,10 @@ class PrivacyMode {
 
   Loc get note => const Loc(
         'Privacy mode is on: the report has timing, size and screen for each call, and no path, '
-        'query, header or body. Two calls to the same path are grouped by a hash of the path, '
-        'not by the path itself.',
+            'query, header or body. Two calls to the same path are grouped by a hash of the path, '
+            'not by the path itself.',
         'وضع الخصوصية شغال: التقرير فيه الوقت والحجم والشاشة لكل طلب، ومن غير المسار أو '
-        'الاستعلام أو الهيدرز أو الجسم. الطلبات على نفس المسار بتتجمع بهاش المسار، مش بالمسار.',
+            'الاستعلام أو الهيدرز أو الجسم. الطلبات على نفس المسار بتتجمع بهاش المسار، مش بالمسار.',
       );
 }
 

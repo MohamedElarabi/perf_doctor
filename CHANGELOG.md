@@ -1,3 +1,24 @@
+## 0.1.1
+
+Packaging release: the code is the same as 0.1.0, the package as it arrives from pub is better.
+
+- `example/example.dart`: a runnable example of the library API (scan, dry-run fix plan, artifact
+  size). pana's "Package has an example" check was failing without it.
+- `description` shortened to fit the 60-180 character range pub.dev asks for; it was 300+.
+- `dart format` across `lib`, `bin`, `test` and `example`, and the 35
+  `curly_braces_in_flow_control_structures` lints fixed, so `dart analyze` reports nothing.
+- `archive` 3.6 -> 4.8 and `image` 4.3 -> 4.15, and the two `!` the newer `archive` made
+  redundant removed from the tests.
+- `src/util/units.dart` is exported, so `humanBytes` can be used by code that reads this
+  package's numbers.
+- `packages/perf_doctor_runtime` gained the LICENSE and CHANGELOG it needed to be publishable.
+
+`analyzer` stays at `>=7.0.0 <9.0.0`. Moving to analyzer 14 is a two-line API change
+(`NamedExpression` -> `NamedArgument`, `ClassDeclaration.name` -> `namePart.typeName`) and it
+compiles and passes the suite on Dart 3.14.5, but analyzer 14 requires Dart ^3.13, which would
+stop the package installing on every Flutter stable before that. The two API generations cannot
+both be satisfied from one source file, so this is a deliberate floor, not an oversight.
+
 ## 0.1.0
 
 First release.

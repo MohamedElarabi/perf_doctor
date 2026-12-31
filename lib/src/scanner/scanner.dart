@@ -14,8 +14,17 @@ import '../model/rules.dart';
 
 /// Directories that never contain app code worth scanning.
 const Set<String> _skipDirs = {
-  '.git', '.dart_tool', '.idea', '.vscode', 'build', '.perf_doctor',
-  'Pods', 'node_modules', '.gradle', '.symlinks', 'ephemeral',
+  '.git',
+  '.dart_tool',
+  '.idea',
+  '.vscode',
+  'build',
+  '.perf_doctor',
+  'Pods',
+  'node_modules',
+  '.gradle',
+  '.symlinks',
+  'ephemeral',
 };
 
 class ScanOptions {
@@ -81,11 +90,13 @@ Future<ScanResult> scanProject(String rootPath,
     try {
       source = File(file).readAsStringSync();
     } on FileSystemException catch (e) {
-      notes.add(Loc('$rel: could not read (${e.message})', '$rel: مقدرتش أقرأه (${e.message})'));
+      notes.add(Loc('$rel: could not read (${e.message})',
+          '$rel: مقدرتش أقرأه (${e.message})'));
       continue;
     }
     try {
-      issues.addAll(analyzeSource(relPath: rel, source: source, options: options));
+      issues.addAll(
+          analyzeSource(relPath: rel, source: source, options: options));
     } catch (e) {
       notes.add(Loc('$rel: parse failed ($e)', '$rel: فشل التحليل ($e)'));
     }
@@ -98,7 +109,8 @@ Future<ScanResult> scanProject(String rootPath,
     try {
       issues.addAll(runCustomRules(extraRules, root));
     } catch (e) {
-      ruleNotes?.add(Loc('A custom rule failed and its findings are missing: $e',
+      ruleNotes?.add(Loc(
+          'A custom rule failed and its findings are missing: $e',
           'قاعدة مخصصة فشلت ونتايجها مش موجودة: $e'));
     }
   }
@@ -144,7 +156,8 @@ List<String> _dartFiles(String root, ScanOptions options, List<Loc> notes) {
   for (final dir in searchRoots) {
     for (final entity in dir.listSync(recursive: true, followLinks: false)) {
       if (out.length >= options.maxFiles) {
-        notes.add(Loc('Stopped at ${options.maxFiles} files; the scan is partial.',
+        notes.add(Loc(
+            'Stopped at ${options.maxFiles} files; the scan is partial.',
             'وقفت عند ${options.maxFiles} ملف؛ الفحص جزئي.'));
         return out;
       }
@@ -291,7 +304,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    final ctx = _ClassCtx(node, node.extendsClause?.superclass.toSource(), _line(node.offset));
+    final ctx = _ClassCtx(
+        node, node.extendsClause?.superclass.toSource(), _line(node.offset));
     for (final member in node.members) {
       if (member is FieldDeclaration) {
         final declaredType = member.fields.type?.toSource();
@@ -387,7 +401,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
-    awaits.add(_AwaitInfo(_line(node.offset), _column(node.offset), _currentMethod));
+    awaits.add(
+        _AwaitInfo(_line(node.offset), _column(node.offset), _currentMethod));
     super.visitAwaitExpression(node);
   }
 
@@ -419,7 +434,11 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
   }
 
   Issue _issue(Rule rule, int line, int column, String snippet,
-      {Fix? fix, String? detailEn, String? detailAr, String? skipEn, String? skipAr}) {
+      {Fix? fix,
+      String? detailEn,
+      String? detailAr,
+      String? skipEn,
+      String? skipAr}) {
     return Issue(
       rule: rule,
       file: rel,
@@ -450,14 +469,16 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     return source.substring(start, i);
   }
 
-
   // A class-level plan for dispose(): what to close, what to detach, and where.
-  ({List<String> closers, List<String> removals, _MethodInfo? dispose}) _disposePlan(_ClassCtx ctx) {
+  ({List<String> closers, List<String> removals, _MethodInfo? dispose})
+      _disposePlan(_ClassCtx ctx) {
     final closed = <String>{};
     for (final call in calls) {
       if (call.owner != ctx || call.targetName == null) continue;
       final t = call.targetName!;
-      if (call.name == '$t.dispose' || call.name == '$t.cancel' || call.name == '$t.close') {
+      if (call.name == '$t.dispose' ||
+          call.name == '$t.cancel' ||
+          call.name == '$t.close') {
         closed.add(t);
       }
     }
@@ -465,7 +486,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     for (final call in calls) {
       if (call.owner != ctx) continue;
       final parent = call.node.parent;
-      if (parent is AssignmentExpression && parent.leftHandSide is SimpleIdentifier) {
+      if (parent is AssignmentExpression &&
+          parent.leftHandSide is SimpleIdentifier) {
         assigned.add((parent.leftHandSide as SimpleIdentifier).name);
       }
     }
@@ -509,8 +531,12 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     var removesObserver = false;
     for (final call in calls) {
       if (call.owner != ctx) continue;
-      if (call.name == 'WidgetsBinding.instance.addObserver') observesBinding = true;
-      if (call.name == 'WidgetsBinding.instance.removeObserver') removesObserver = true;
+      if (call.name == 'WidgetsBinding.instance.addObserver') {
+        observesBinding = true;
+      }
+      if (call.name == 'WidgetsBinding.instance.removeObserver') {
+        removesObserver = true;
+      }
     }
     if (observesBinding && !removesObserver) {
       removals.add('WidgetsBinding.instance.removeObserver(this);');
@@ -523,7 +549,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     return (closers: closers, removals: removals, dispose: dispose);
   }
 
-  Fix? _disposeFix(_ClassCtx ctx, List<String> statements, _MethodInfo? dispose) {
+  Fix? _disposeFix(
+      _ClassCtx ctx, List<String> statements, _MethodInfo? dispose) {
     if (statements.isEmpty) return null;
     if (dispose != null && dispose.body is BlockFunctionBody) {
       final block = (dispose.body as BlockFunctionBody).block;
@@ -581,8 +608,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
       // One fix closes everything this class owns and detaches what it added,
       // so a second pass is never needed for the same dispose().
-      final fix = _disposeFix(ctx, [...plan.closers, ...plan.removals], plan.dispose);
-      final names = plan.closers.map((c) => c.split(RegExp(r'[.?]')).first).join(', ');
+      final fix =
+          _disposeFix(ctx, [...plan.closers, ...plan.removals], plan.dispose);
+      final names =
+          plan.closers.map((c) => c.split(RegExp(r'[.?]')).first).join(', ');
       final first = ctx.fields.firstWhere(
         (f) => plan.closers.any((c) => c.startsWith(f.name)),
         orElse: () => ctx.fields.first,
@@ -595,8 +624,12 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         fix: fix,
         detailEn: 'Never closed: $names',
         detailAr: 'مبيتقفلش: $names',
-        skipEn: fix == null ? 'dispose() has an expression body, so the fixer will not insert into it.' : null,
-        skipAr: fix == null ? 'dispose() مكتوبة بشكل تعبير، فالأداة مش هتحشر جواها.' : null,
+        skipEn: fix == null
+            ? 'dispose() has an expression body, so the fixer will not insert into it.'
+            : null,
+        skipAr: fix == null
+            ? 'dispose() مكتوبة بشكل تعبير، فالأداة مش هتحشر جواها.'
+            : null,
       ));
     }
     return out;
@@ -615,9 +648,12 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         if (target == null) continue;
         if (call.name != '$target.addListener') continue;
         final args = call.args;
-        final callback = (args != null && args.arguments.isNotEmpty) ? args.arguments.first : null;
+        final callback = (args != null && args.arguments.isNotEmpty)
+            ? args.arguments.first
+            : null;
         final nameable = callback is SimpleIdentifier;
-        final removal = nameable ? '$target.removeListener(${callback.name});' : null;
+        final removal =
+            nameable ? '$target.removeListener(${callback.name});' : null;
         var alreadyRemoved = false;
         for (final other in calls) {
           if (other.owner != ctx) continue;
@@ -638,16 +674,20 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         String? skipEn;
         String? skipAr;
         if (!nameable) {
-          skipEn = 'The listener is an inline closure, so the fixer cannot name it for '
+          skipEn =
+              'The listener is an inline closure, so the fixer cannot name it for '
               'removeListener. Assign it to a method or a field and it becomes fixable.';
-          skipAr = 'المستمع كلوزر مكتوبة في المكان، فالأداة مش تقدر تسميه في removeListener. '
+          skipAr =
+              'المستمع كلوزر مكتوبة في المكان، فالأداة مش تقدر تسميه في removeListener. '
               'حطه في ميثود أو حقل ويبقى قابل للإصلاح.';
-        } else if (plan.dispose != null && plan.dispose!.body is BlockFunctionBody) {
+        } else if (plan.dispose != null &&
+            plan.dispose!.body is BlockFunctionBody) {
           fix = _disposeFix(ctx, [removal!], plan.dispose);
         } else if (plan.dispose == null && plan.closers.isNotEmpty) {
           // The MEM001 fix creates dispose() in this same run and carries the
           // removal with it, so this issue must not create a second override.
-          skipEn = 'Added together with the dispose() that MEM001 creates for this class.';
+          skipEn =
+              'Added together with the dispose() that MEM001 creates for this class.';
           skipAr = 'اتضاف مع dispose() اللي MEM001 بتعملها للكلاس ده.';
         } else {
           skipEn = 'This class has no dispose() to attach the removal to.';
@@ -672,7 +712,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // MEM003 ------------------------------------------------------------------
   static const Set<String> _imageCtors = {
-    'Image.asset', 'Image.file', 'Image.network', 'Image.memory',
+    'Image.asset',
+    'Image.file',
+    'Image.network',
+    'Image.memory',
   };
 
   List<Issue> _checkImages() {
@@ -681,7 +724,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
       if (!_imageCtors.contains(call.name)) continue;
       final args = call.args;
       if (args == null) continue;
-      if (_named(args, 'cacheWidth') != null || _named(args, 'cacheHeight') != null) {
+      if (_named(args, 'cacheWidth') != null ||
+          _named(args, 'cacheHeight') != null) {
         continue;
       }
       final width = _literalInt(_named(args, 'width'));
@@ -697,11 +741,14 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         fix = Fix(
           edits: [TextEdit(close, 0, ', ${added.join(', ')}')],
           summaryEn: 'Decode at 3x the drawn size: ${added.join(', ')}',
-          summaryAr: 'فك الصورة على 3 أضعاف المقاس المرسوم: ${added.join(', ')}',
+          summaryAr:
+              'فك الصورة على 3 أضعاف المقاس المرسوم: ${added.join(', ')}',
         );
       } else {
-        skipEn = 'The drawn width/height are not literals, so the decode size cannot be derived.';
-        skipAr = 'العرض والطول المرسومين مش أرقام ثابتة، فمش ممكن نستنتج مقاس الفك.';
+        skipEn =
+            'The drawn width/height are not literals, so the decode size cannot be derived.';
+        skipAr =
+            'العرض والطول المرسومين مش أرقام ثابتة، فمش ممكن نستنتج مقاس الفك.';
       }
       out.add(_issue(
         Rules.mem003,
@@ -720,10 +767,21 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // MEM004 ------------------------------------------------------------------
   static const Set<String> _cacheWrites = {
-    'add', 'addAll', 'putIfAbsent', 'update', 'insert', 'insertAll',
+    'add',
+    'addAll',
+    'putIfAbsent',
+    'update',
+    'insert',
+    'insertAll',
   };
   static const Set<String> _cacheRemovals = {
-    'remove', 'removeAt', 'removeWhere', 'removeLast', 'clear', 'retainWhere', 'removeRange',
+    'remove',
+    'removeAt',
+    'removeWhere',
+    'removeLast',
+    'clear',
+    'retainWhere',
+    'removeRange',
   };
 
   List<Issue> _checkCaches() {
@@ -732,7 +790,11 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     for (final ctx in classes) {
       final candidates = ctx.fields.where((f) {
         final t = f.baseType;
-        return t == 'Map' || t == 'List' || t == 'Set' || t == 'HashMap' || t == 'LinkedHashMap';
+        return t == 'Map' ||
+            t == 'List' ||
+            t == 'Set' ||
+            t == 'HashMap' ||
+            t == 'LinkedHashMap';
       });
       for (final field in candidates) {
         var writes = 0;
@@ -773,11 +835,13 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
           }
           fix = Fix(
             edits: edits,
-            summaryEn: 'Bounded ${field.name} to $limit entries after each write',
+            summaryEn:
+                'Bounded ${field.name} to $limit entries after each write',
             summaryAr: 'اتحط حد ${field.name} بـ$limit مدخل بعد كل كتابة',
           );
         } else {
-          skipEn = 'The writes are not plain statements, so the fixer cannot place a bound safely.';
+          skipEn =
+              'The writes are not plain statements, so the fixer cannot place a bound safely.';
           skipAr = 'الكتابة مش في جمل مباشرة، فالأداة مش هتحط حد بشكل آمن.';
         }
 
@@ -787,7 +851,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
           1,
           _lineText(field.line),
           fix: fix,
-          detailEn: '${field.name} is written $writes time(s) and never trimmed',
+          detailEn:
+              '${field.name} is written $writes time(s) and never trimmed',
           detailAr: '${field.name} بيتكتب فيها $writes مرة وعمرها ما بتتشال',
           skipEn: skipEn,
           skipAr: skipAr,
@@ -838,12 +903,24 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // PERF002 -----------------------------------------------------------------
   static const Set<String> _heavy = {
-    'jsonDecode', 'jsonEncode', 'sort', 'dart:convert.jsonDecode', 'dart:convert.jsonEncode',
-    'File', 'Directory', 'RegExp', 'SharedPreferences.getInstance',
+    'jsonDecode',
+    'jsonEncode',
+    'sort',
+    'dart:convert.jsonDecode',
+    'dart:convert.jsonEncode',
+    'File',
+    'Directory',
+    'RegExp',
+    'SharedPreferences.getInstance',
   };
   static const Set<String> _heavySuffixes = {
-    '.sort', '.readAsString', '.readAsBytes', '.readAsLines', '.getInstance',
-    '.jsonDecode', '.jsonEncode',
+    '.sort',
+    '.readAsString',
+    '.readAsBytes',
+    '.readAsLines',
+    '.getInstance',
+    '.jsonDecode',
+    '.jsonEncode',
   };
 
   List<Issue> _checkHeavyInBuild() {
@@ -888,16 +965,19 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     // constructor. Container, ConstrainedBox and AppBar do NOT, and are
     // deliberately absent.
     'SizedBox', 'Padding', 'Center', 'Align', 'Text', 'Icon', 'IconTheme',
-    'DefaultTextStyle', 'Row', 'Column', 'Stack', 'Expanded', 'Flexible', 'Spacer',
+    'DefaultTextStyle', 'Row', 'Column', 'Stack', 'Expanded', 'Flexible',
+    'Spacer',
     'Divider', 'VerticalDivider', 'DecoratedBox', 'Positioned',
     'AspectRatio', 'FractionallySizedBox', 'Offstage', 'Visibility',
     'SafeArea', 'Wrap', 'Card', 'CircleAvatar', 'Material', 'Scaffold',
     'ListTile', 'IconButton', 'TextButton', 'ElevatedButton', 'OutlinedButton',
     'FloatingActionButton', 'SingleChildScrollView', 'Opacity', 'ClipRRect',
-    'ClipOval', 'ClipRect', 'Border', 'BorderSide', 'BoxDecoration', 'BoxConstraints',
+    'ClipOval', 'ClipRect', 'Border', 'BorderSide', 'BoxDecoration',
+    'BoxConstraints',
     'EdgeInsets.all', 'EdgeInsets.only', 'EdgeInsets.symmetric',
     'EdgeInsets.fromLTRB', 'BorderRadius.circular', 'TextStyle',
-    'TextSpan', 'ImageIcon', 'PreferredSize', 'ColoredBox', 'SliverToBoxAdapter',
+    'TextSpan', 'ImageIcon', 'PreferredSize', 'ColoredBox',
+    'SliverToBoxAdapter',
   };
 
   String? _nodeCallName(AstNode node) {
@@ -909,7 +989,9 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     if (node is MethodInvocation) {
       final target = node.target;
       if (target == null) return node.methodName.name;
-      if (target is SimpleIdentifier) return '${target.name}.${node.methodName.name}';
+      if (target is SimpleIdentifier) {
+        return '${target.name}.${node.methodName.name}';
+      }
     }
     return null;
   }
@@ -958,7 +1040,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
   bool _insideConstContext(AstNode node) {
     AstNode? current = node.parent;
     while (current != null) {
-      if (current is InstanceCreationExpression && _isConstExpression(current)) return true;
+      if (current is InstanceCreationExpression &&
+          _isConstExpression(current)) {
+        return true;
+      }
       if (current is TypedLiteral && current.constKeyword != null) return true;
       if (current is MethodDeclaration) return false;
       current = current.parent;
@@ -971,7 +1056,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     while (current != null) {
       final name = _nodeCallName(current);
       if (name != null && _constCapable.contains(name)) {
-        final alreadyConst = current is InstanceCreationExpression && _isConstExpression(current);
+        final alreadyConst = current is InstanceCreationExpression &&
+            _isConstExpression(current);
         if (!alreadyConst && _allArgsConstable(_nodeArgs(current))) return true;
       }
       if (current is MethodDeclaration) return false;
@@ -1018,7 +1104,9 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     final name = _nodeCallName(node);
     if (name != null) {
       if (!_constCapable.contains(name)) return false;
-      if (node is InstanceCreationExpression && _isConstExpression(node)) return true;
+      if (node is InstanceCreationExpression && _isConstExpression(node)) {
+        return true;
+      }
       return _allArgsConstable(_nodeArgs(node));
     }
     if (node is PrefixExpression) {
@@ -1058,12 +1146,18 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         final accessor = _mediaQueryAccessors[parent.propertyName.name];
         if (accessor != null) {
           fix = Fix(
-            edits: [TextEdit(call.node.offset, parent.end - call.node.offset, 'MediaQuery.$accessor($argSource)')],
-            summaryEn: 'Replaced MediaQuery.of().${parent.propertyName.name} with MediaQuery.$accessor()',
-            summaryAr: 'اتغيرت MediaQuery.of().${parent.propertyName.name} لـMediaQuery.$accessor()',
+            edits: [
+              TextEdit(call.node.offset, parent.end - call.node.offset,
+                  'MediaQuery.$accessor($argSource)')
+            ],
+            summaryEn:
+                'Replaced MediaQuery.of().${parent.propertyName.name} with MediaQuery.$accessor()',
+            summaryAr:
+                'اتغيرت MediaQuery.of().${parent.propertyName.name} لـMediaQuery.$accessor()',
           );
         } else {
-          skipEn = 'No specific accessor exists for .${parent.propertyName.name}.';
+          skipEn =
+              'No specific accessor exists for .${parent.propertyName.name}.';
           skipAr = 'مفيش دالة مخصصة للحقل .${parent.propertyName.name}.';
         }
       } else {
@@ -1103,8 +1197,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         call.line,
         call.column,
         _lineText(call.line),
-        detailEn: '${call.name} builds ${children.elements.length} children eagerly',
-        detailAr: '${call.name} بتبني ${children.elements.length} عنصر من الأول',
+        detailEn:
+            '${call.name} builds ${children.elements.length} children eagerly',
+        detailAr:
+            '${call.name} بتبني ${children.elements.length} عنصر من الأول',
       ));
     }
     return out;
@@ -1112,7 +1208,11 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // PERF006 -----------------------------------------------------------------
   static const Set<String> _scrollables = {
-    'ListView', 'GridView', 'PageView', 'SingleChildScrollView', 'CustomScrollView',
+    'ListView',
+    'GridView',
+    'PageView',
+    'SingleChildScrollView',
+    'CustomScrollView',
   };
 
   List<Issue> _checkShrinkWrap() {
@@ -1129,16 +1229,19 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
       final bounded = parentName == 'Expanded' ||
           parentName == 'Flexible' ||
           parentName == 'ConstrainedBox' ||
-          (parentName == 'SizedBox' && _named(_nodeArgs(parentCall!), 'height') != null);
+          (parentName == 'SizedBox' &&
+              _named(_nodeArgs(parentCall!), 'height') != null);
 
       Fix? fix;
       if (bounded) {
         final argNode = _namedArgNode(call.args, 'shrinkWrap');
-        final edit = argNode == null ? null : _removeArgument(call.args!, argNode);
+        final edit =
+            argNode == null ? null : _removeArgument(call.args!, argNode);
         if (edit != null) {
           fix = Fix(
             edits: [edit],
-            summaryEn: 'Removed shrinkWrap: true from ${call.name} inside $parentName',
+            summaryEn:
+                'Removed shrinkWrap: true from ${call.name} inside $parentName',
             summaryAr: 'اتشال shrinkWrap: true من ${call.name} جوه $parentName',
           );
         }
@@ -1171,7 +1274,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     while (current != null) {
       if (current is ArgumentList) {
         final holder = current.parent;
-        if (holder is InstanceCreationExpression || holder is MethodInvocation) return holder;
+        if (holder is InstanceCreationExpression ||
+            holder is MethodInvocation) {
+          return holder;
+        }
       }
       if (current is Statement) return null;
       current = current.parent;
@@ -1192,9 +1298,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
       String? skipEn;
       String? skipAr;
       final childExpr = child;
-      final opacityText = (opacity is DoubleLiteral || opacity is IntegerLiteral)
-          ? opacity!.toSource()
-          : null;
+      final opacityText =
+          (opacity is DoubleLiteral || opacity is IntegerLiteral)
+              ? opacity!.toSource()
+              : null;
       if (opacityText != null && childExpr != null) {
         final childName = _nodeCallName(childExpr);
         if (childName == 'Container' || childName == 'ColoredBox') {
@@ -1208,17 +1315,24 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
               '${color.toSource()}.withValues(alpha: $opacityText)',
             );
             fix = Fix(
-              edits: [TextEdit(call.node.offset, call.node.end - call.node.offset, patched)],
-              summaryEn: 'Replaced Opacity with ${color.toSource()}.withValues(alpha: $opacityText)',
-              summaryAr: 'اتشالت Opacity واستخدم ${color.toSource()}.withValues(alpha: $opacityText)',
+              edits: [
+                TextEdit(
+                    call.node.offset, call.node.end - call.node.offset, patched)
+              ],
+              summaryEn:
+                  'Replaced Opacity with ${color.toSource()}.withValues(alpha: $opacityText)',
+              summaryAr:
+                  'اتشالت Opacity واستخدم ${color.toSource()}.withValues(alpha: $opacityText)',
             );
           }
         }
       }
       if (fix == null) {
-        skipEn = 'Only an Opacity wrapping a Container or ColoredBox with a plain colour can be '
+        skipEn =
+            'Only an Opacity wrapping a Container or ColoredBox with a plain colour can be '
             'replaced without changing what is drawn.';
-        skipAr = 'بس Opacity اللي بتلف Container أو ColoredBox بلون صريح ينفع تتشال من غير ما الشكل يتغير.';
+        skipAr =
+            'بس Opacity اللي بتلف Container أو ColoredBox بلون صريح ينفع تتشال من غير ما الشكل يتغير.';
       }
 
       out.add(_issue(
@@ -1238,9 +1352,20 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // PERF008 -----------------------------------------------------------------
   static const Set<String> _syncIo = {
-    'readAsStringSync', 'readAsBytesSync', 'readAsLinesSync', 'writeAsStringSync',
-    'writeAsBytesSync', 'existsSync', 'listSync', 'deleteSync', 'createSync',
-    'openSync', 'lengthSync', 'statSync', 'copySync', 'renameSync',
+    'readAsStringSync',
+    'readAsBytesSync',
+    'readAsLinesSync',
+    'writeAsStringSync',
+    'writeAsBytesSync',
+    'existsSync',
+    'listSync',
+    'deleteSync',
+    'createSync',
+    'openSync',
+    'lengthSync',
+    'statSync',
+    'copySync',
+    'renameSync',
   };
 
   List<Issue> _checkSyncIo() {
@@ -1262,7 +1387,12 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // PERF009 -----------------------------------------------------------------
   static const Set<String> _networkCalls = {
-    'http.get', 'http.post', 'http.put', 'http.patch', 'http.delete', 'http.head',
+    'http.get',
+    'http.post',
+    'http.put',
+    'http.patch',
+    'http.delete',
+    'http.head',
     'http.read',
   };
 
@@ -1271,12 +1401,15 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     for (final call in calls) {
       final isNetwork = _networkCalls.contains(call.name) ||
           (call.targetName != null &&
-              const {'dio', 'client', 'httpClient', '_dio'}.contains(call.targetName) &&
-              const {'get', 'post', 'put', 'delete', 'patch', 'fetch'}.contains(call.name.split('.').last));
+              const {'dio', 'client', 'httpClient', '_dio'}
+                  .contains(call.targetName) &&
+              const {'get', 'post', 'put', 'delete', 'patch', 'fetch'}
+                  .contains(call.name.split('.').last));
       if (!isNetwork) continue;
       // A .timeout(...) anywhere on the same statement counts.
       final statement = _statementOf(call.node);
-      final text = statement == null ? call.node.toSource() : statement.toSource();
+      final text =
+          statement == null ? call.node.toSource() : statement.toSource();
       if (text.contains('.timeout(')) continue;
       out.add(_issue(
         Rules.perf009,
@@ -1321,10 +1454,14 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     final out = <Issue>[];
     for (final call in calls) {
       final method = call.name.split('.').last;
-      if (method != 'invokeMethod' && method != 'invokeListMethod' && method != 'invokeMapMethod') {
+      if (method != 'invokeMethod' &&
+          method != 'invokeListMethod' &&
+          method != 'invokeMapMethod') {
         continue;
       }
-      if (call.methodName != 'build' && call.methodName != 'initState') continue;
+      if (call.methodName != 'build' && call.methodName != 'initState') {
+        continue;
+      }
       out.add(_issue(
         Rules.native001,
         call.line,
@@ -1339,7 +1476,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
   // NATIVE002 ---------------------------------------------------------------
   static const Set<String> _channelCtors = {
-    'MethodChannel', 'EventChannel', 'BasicMessageChannel', 'OptionalMethodChannel',
+    'MethodChannel',
+    'EventChannel',
+    'BasicMessageChannel',
+    'OptionalMethodChannel',
     'JSONMethodCodec',
   };
 
@@ -1359,8 +1499,10 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         call.line,
         call.column,
         _lineText(call.line),
-        detailEn: '${call.name}${nameArg.isEmpty ? '' : '($nameArg)'} leaves Dart',
-        detailAr: '${call.name}${nameArg.isEmpty ? '' : '($nameArg)'} بيخرج بره Dart',
+        detailEn:
+            '${call.name}${nameArg.isEmpty ? '' : '($nameArg)'} leaves Dart',
+        detailAr:
+            '${call.name}${nameArg.isEmpty ? '' : '($nameArg)'} بيخرج بره Dart',
       ));
     }
     return out;
@@ -1371,14 +1513,17 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
     final out = <Issue>[];
     final seenLines = <int>{};
     for (final call in calls) {
-      if (!call.name.startsWith('CacheManager') && call.name != 'Config') continue;
+      if (!call.name.startsWith('CacheManager') && call.name != 'Config') {
+        continue;
+      }
       if (!seenLines.add(call.line)) continue;
       final statement = _statementOf(call.node);
       final text = statement?.toSource() ?? call.node.toSource();
       final compact = text.replaceAll(RegExp(r'\s+'), '');
       final hasObjects = compact.contains('maxNrOfCacheObjects:') &&
           !compact.contains('maxNrOfCacheObjects:null');
-      final hasBytes = compact.contains('maxCacheSize:') && !compact.contains('maxCacheSize:null');
+      final hasBytes = compact.contains('maxCacheSize:') &&
+          !compact.contains('maxCacheSize:null');
       if (hasObjects || hasBytes) continue;
       out.add(_issue(
         Rules.disk001,
@@ -1413,11 +1558,13 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
         final statement = _statementOf(call.node);
         if (statement == null) continue;
         final text = statement.toSource();
-        final match = RegExp(r'^(?:final|var|late\s+final)?\s*(\w+)\s*=').firstMatch(text.trim());
+        final match = RegExp(r'^(?:final|var|late\s+final)?\s*(\w+)\s*=')
+            .firstMatch(text.trim());
         if (match == null) continue;
         final name = match.group(1)!;
         if (documentsNames.contains(name)) continue;
-        if (documentsNames.any((d) => text.contains(RegExp(r'\b' + RegExp.escape(d) + r'\b')))) {
+        if (documentsNames.any(
+            (d) => text.contains(RegExp(r'\b' + RegExp.escape(d) + r'\b')))) {
           documentsNames.add(name);
         }
       }
@@ -1425,7 +1572,11 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
 
     for (final call in calls) {
       final method = call.name.split('.').last;
-      if (method != 'writeAsString' && method != 'writeAsBytes' && method != 'openWrite') continue;
+      if (method != 'writeAsString' &&
+          method != 'writeAsBytes' &&
+          method != 'openWrite') {
+        continue;
+      }
       final target = call.targetName;
       if (target == null || !documentsNames.contains(target)) continue;
       out.add(_issue(
@@ -1456,7 +1607,8 @@ class _FileVisitor extends RecursiveAstVisitor<void> {
   /// Deletes one named argument, taking the comma with it. When the argument
   /// sits on its own line, the whole line goes, so no blank line is left behind.
   TextEdit? _removeArgument(ArgumentList args, NamedExpression arg) {
-    final lineStart = source.lastIndexOf('\n', arg.offset > 0 ? arg.offset - 1 : 0) + 1;
+    final lineStart =
+        source.lastIndexOf('\n', arg.offset > 0 ? arg.offset - 1 : 0) + 1;
     final lineEnd = source.indexOf('\n', arg.end);
     final beforeOnLine = source.substring(lineStart, arg.offset).trim();
     final afterRaw = lineEnd < 0 ? '' : source.substring(arg.end, lineEnd);

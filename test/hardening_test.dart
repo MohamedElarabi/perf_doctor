@@ -35,7 +35,8 @@ void main() {
 
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('an inline ignore comment suppresses one finding and is counted', () async {
+  test('an inline ignore comment suppresses one finding and is counted',
+      () async {
     final before = await scanProject(dir.path);
     expect(before.issues, isNotEmpty);
 
@@ -71,7 +72,8 @@ void main() {
     expect(ruleConfidence['PERF002'], Confidence.likely);
   });
 
-  test('sarif carries locations and rule ids, and skips findings with none', () async {
+  test('sarif carries locations and rule ids, and skips findings with none',
+      () async {
     final scan = await scanProject(dir.path);
     final sarif = sarifReport(scanReport(scan));
     final runs = sarif['runs'] as List;
@@ -81,7 +83,8 @@ void main() {
     final first = results.first as Map;
     expect(first['ruleId'], isA<String>());
     expect(first['level'], isIn(['error', 'warning', 'note', 'none']));
-    final loc = ((first['locations'] as List).first as Map)['physicalLocation'] as Map;
+    final loc =
+        ((first['locations'] as List).first as Map)['physicalLocation'] as Map;
     expect((loc['artifactLocation'] as Map)['uri'], isA<String>());
   });
 
@@ -100,7 +103,8 @@ void main() {
     expect(target.readAsStringSync(), contains('// human edit'));
 
     // Clean the conflict, then undo restores.
-    target.writeAsStringSync(target.readAsStringSync().replaceAll('\n// human edit\n', ''));
+    target.writeAsStringSync(
+        target.readAsStringSync().replaceAll('\n// human edit\n', ''));
     final clean = undoLast(dir.path);
     expect(clean.restored, isTrue);
   });

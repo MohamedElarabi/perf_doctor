@@ -12,11 +12,13 @@ String renderReadyCommands(SizeReport report, {required bool arabic}) {
   final modelCause = causes['ASSET003'];
 
   final modelFiles = report.entries
-      .where((e) => RegExp(r'\.(onnx|tflite)$', caseSensitive: false).hasMatch(e.path))
+      .where((e) =>
+          RegExp(r'\.(onnx|tflite)$', caseSensitive: false).hasMatch(e.path))
       .toList()
     ..sort((a, b) => b.bytes.compareTo(a.bytes));
   final fontFiles = report.entries
-      .where((e) => RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(e.path))
+      .where(
+          (e) => RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(e.path))
       .where((e) => !e.path.toLowerCase().contains('materialicons'))
       .toList()
     ..sort((a, b) => b.bytes.compareTo(a.bytes));
@@ -38,8 +40,10 @@ String renderReadyCommands(SizeReport report, {required bool arabic}) {
   if (modelCause != null && modelFiles.isNotEmpty) {
     final model = modelFiles.first.path.split('/').last;
     lines.add('pip install onnxruntime');
-    lines.add('python -m onnxruntime.quantization.preprocess --input $model --output model-pre.onnx');
-    lines.add('python -m onnxruntime.quantization.quantize_dynamic --input model-pre.onnx '
+    lines.add(
+        'python -m onnxruntime.quantization.preprocess --input $model --output model-pre.onnx');
+    lines.add(
+        'python -m onnxruntime.quantization.quantize_dynamic --input model-pre.onnx '
         '--output model-int8.onnx --weight_type QInt8'
         '${target(modelCause.atStakeBytes)}  # accuracy must be re-tested after this');
   }
@@ -48,7 +52,8 @@ String renderReadyCommands(SizeReport report, {required bool arabic}) {
   if (arabic) {
     b.writeln('## الحاجتين اللي الأداة مش بتعملهم');
     b.writeln();
-    b.writeln('الأوامر دي جاهزة للنسخ. الرقم جنب كل أمر هو اللي بيستهدفه من تحليل '
+    b.writeln(
+        'الأوامر دي جاهزة للنسخ. الرقم جنب كل أمر هو اللي بيستهدفه من تحليل '
         'الملف ده، مش تقدير عام.');
     b.writeln();
     b.writeln('```bash');
@@ -57,13 +62,15 @@ String renderReadyCommands(SizeReport report, {required bool arabic}) {
     }
     b.writeln('```');
     b.writeln();
-    b.writeln('بعد أي بناء، شغّل `perf_doctor size` تاني على الملف الجديد وقارن - '
+    b.writeln(
+        'بعد أي بناء، شغّل `perf_doctor size` تاني على الملف الجديد وقارن - '
         'الرقم الحقيقي هو اللي هيطلع ساعتها، مش اللي مكتوب هنا.');
     b.writeln();
   } else {
     b.writeln('## The two things this tool cannot do for you');
     b.writeln();
-    b.writeln('Font subsetting and model quantization need Python tooling, so they are commands '
+    b.writeln(
+        'Font subsetting and model quantization need Python tooling, so they are commands '
         'to run, not fixes this tool applies. Everything else in this report is either done by '
         '`size --fix` or is a build flag it runs with `--build`. The number beside each command '
         'is what it aims at in *this* artifact, not a generic claim.');
@@ -74,7 +81,8 @@ String renderReadyCommands(SizeReport report, {required bool arabic}) {
     }
     b.writeln('```');
     b.writeln();
-    b.writeln('After any rebuild, run `perf_doctor size` on the new file and compare. '
+    b.writeln(
+        'After any rebuild, run `perf_doctor size` on the new file and compare. '
         'The saving is real when the second number is smaller, not before.');
     b.writeln();
   }

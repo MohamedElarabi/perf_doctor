@@ -36,12 +36,14 @@ class _HomePageState extends State<HomePage> {
     final scan = await scanProject(dir.path);
     final result = await Fixer(dir.path).apply(scan, dryRun: true);
     expect(result.changes, isNotEmpty);
-    expect(File(p.join(dir.path, 'lib', 'home.dart')).readAsStringSync(), isNot(contains('dispose')));
+    expect(File(p.join(dir.path, 'lib', 'home.dart')).readAsStringSync(),
+        isNot(contains('dispose')));
   });
 
   test('applying adds dispose, backs up, and undo restores the file', () async {
     final scan = await scanProject(dir.path);
-    final result = await Fixer(dir.path).apply(scan, dryRun: false, verify: false);
+    final result =
+        await Fixer(dir.path).apply(scan, dryRun: false, verify: false);
     expect(result.rolledBack, isFalse);
     expect(result.backupDir, isNotNull);
 
@@ -55,7 +57,8 @@ class _HomePageState extends State<HomePage> {
 
     final restored = undoLast(dir.path);
     expect(restored, isNotNull);
-    expect(File(p.join(dir.path, 'lib', 'home.dart')).readAsStringSync(), isNot(contains('dispose')));
+    expect(File(p.join(dir.path, 'lib', 'home.dart')).readAsStringSync(),
+        isNot(contains('dispose')));
   });
 
   test('a diff names the file and marks the added lines', () {

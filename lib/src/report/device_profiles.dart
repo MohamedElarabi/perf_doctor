@@ -44,7 +44,7 @@ class DeviceProfile {
       memoryWarnMb: 120,
       why: Loc(
           'Held to one 120 Hz refresh period. The strictest tier: a flagship that drops frames '
-          'has no excuse left.',
+              'has no excuse left.',
           'محسوب على فترة تحديث واحدة عند 120 هرتز. أصعب درجة: فلاجشيب بيسقط فريمات مبقاش له عذر.'),
     ),
     DeviceProfile(
@@ -56,22 +56,23 @@ class DeviceProfile {
       memoryWarnMb: 200,
       why: Loc(
           'One 60 Hz refresh period and a 3% jank allowance. This is the tier most apps ship '
-          'to, so it is the default.',
+              'to, so it is the default.',
           'فترة تحديث واحدة عند 60 هرتز وسماحية 3% فريمات متأخرة. دي الدرجة اللي معظم '
-          'التطبيقات بتشتغل عليها، فهي الافتراضية.'),
+              'التطبيقات بتشتغل عليها، فهي الافتراضية.'),
     ),
     DeviceProfile(
       name: 'low',
-      label: Loc('Low-end (older or budget hardware)', 'ضعيف (أجهزة قديمة أو اقتصادية)'),
+      label: Loc('Low-end (older or budget hardware)',
+          'ضعيف (أجهزة قديمة أو اقتصادية)'),
       frameBudgetMs: 33.3,
       jankyBudgetPercent: 8,
       startupBudgetMs: 3000,
       memoryWarnMb: 350,
       why: Loc(
           'Held to two refresh periods before a frame is called late. A low-end phone that '
-          'misses one frame is not the same failure as a flagship that does.',
+              'misses one frame is not the same failure as a flagship that does.',
           'محسوب على فترتين قبل ما الفريم يتسمى متأخر. موبايل ضعيف فوّت فريم مش نفس فشل '
-          'فلاجشيب فوّت فريم.'),
+              'فلاجشيب فوّت فريم.'),
     ),
   ];
 

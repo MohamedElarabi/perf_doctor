@@ -36,15 +36,18 @@ const _tree = '''
 ''';
 
 void main() {
-  test('keeps the first location for each widget and drops framework widgets', () {
+  test('keeps the first location for each widget and drops framework widgets',
+      () {
     final locations = parseInspectorTree(_tree);
     expect(locations.keys, containsAll(['HomePage', 'Text', 'Padding']));
-    expect(locations.containsKey('MaterialApp'), isFalse, reason: 'no creation location');
+    expect(locations.containsKey('MaterialApp'), isFalse,
+        reason: 'no creation location');
     expect(locations['Text']!.address, 'lib/home_page.dart:44');
     expect(locations['Padding']!.line, 47);
   });
 
-  test('an unparsable response yields no attribution instead of an exception', () {
+  test('an unparsable response yields no attribution instead of an exception',
+      () {
     expect(parseInspectorTree('not json'), isEmpty);
   });
 }

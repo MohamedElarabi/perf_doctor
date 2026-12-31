@@ -15,7 +15,8 @@ Report scanReport(ScanResult scan, {ApplyResult? fixResult}) {
     titleAr: 'تقرير perf_doctor',
     root: scan.root,
     summary: [
-      Loc('Files scanned: ${scan.filesScanned}', 'الملفات المفحوصة: ${scan.filesScanned}'),
+      Loc('Files scanned: ${scan.filesScanned}',
+          'الملفات المفحوصة: ${scan.filesScanned}'),
       Loc('Issues: ${findings.length} · auto-fixable: $fixable',
           'النتائج: ${findings.length} · قابلة للإصلاح: $fixable'),
       if (scan.suppressed.isNotEmpty)
@@ -24,7 +25,8 @@ Report scanReport(ScanResult scan, {ApplyResult? fixResult}) {
     ],
     findings: findings,
     sections: [
-      if (fixResult != null && fixResult.changes.isNotEmpty) _fixSection(fixResult),
+      if (fixResult != null && fixResult.changes.isNotEmpty)
+        _fixSection(fixResult),
     ],
     notes: [...scan.notes, ...?fixResult?.notes],
     facts: {
@@ -47,8 +49,10 @@ Finding issueToFinding(Issue i) => Finding(
       evidence: {
         'title': Loc(i.rule.titleEn, i.rule.titleAr),
         'why': Loc(i.rule.whyEn, i.rule.whyAr),
-        if (i.detailEn != null) 'detail': Loc(i.detailEn!, i.detailAr ?? i.detailEn!),
-        if (i.skipEn != null) 'leftAlone': Loc(i.skipEn!, i.skipAr ?? i.skipEn!),
+        if (i.detailEn != null)
+          'detail': Loc(i.detailEn!, i.detailAr ?? i.detailEn!),
+        if (i.skipEn != null)
+          'leftAlone': Loc(i.skipEn!, i.skipAr ?? i.skipEn!),
         'snippet': i.snippet,
       },
       recommendation: Loc(i.rule.fixEn, i.rule.fixAr),
@@ -94,7 +98,8 @@ ReportSection _fixSection(ApplyResult fix) {
 }
 
 /// Kept so the CLI and the tests have one entry point per format.
-String renderMarkdown(ScanResult scan, {required bool arabic, ApplyResult? fixResult}) =>
+String renderMarkdown(ScanResult scan,
+        {required bool arabic, ApplyResult? fixResult}) =>
     renderReport(scanReport(scan, fixResult: fixResult), arabic: arabic);
 
 Map<String, Object?> renderJson(ScanResult scan, {ApplyResult? fixResult}) =>

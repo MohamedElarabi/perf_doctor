@@ -35,8 +35,9 @@ class Budget {
 
   Budget withMetric(String metric, num value) => Budget(
         p95FrameMs: metric == 'p95FrameMs' ? value.toDouble() : p95FrameMs,
-        jankyFramePercent:
-            metric == 'jankyFramePercent' ? value.toDouble() : jankyFramePercent,
+        jankyFramePercent: metric == 'jankyFramePercent'
+            ? value.toDouble()
+            : jankyFramePercent,
         memoryGrowthMbPerVisit: metric == 'memoryGrowthMbPerVisit'
             ? value.toDouble()
             : memoryGrowthMbPerVisit,
@@ -60,7 +61,8 @@ class Budget {
     final file = File(p.join(root, '.perf_doctor', 'budget'));
     if (!file.existsSync()) return null;
     try {
-      final data = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+      final data =
+          (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
       num? n(String k) => data[k] is num ? data[k] as num : null;
       return Budget(
         p95FrameMs: n('p95FrameMs')?.toDouble(),
@@ -77,7 +79,8 @@ class Budget {
   String write(String root) {
     final file = File(p.join(root, '.perf_doctor', 'budget'));
     file.parent.createSync(recursive: true);
-    file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(toJson()));
+    file.writeAsStringSync(
+        const JsonEncoder.withIndent('  ').convert(toJson()));
     return file.path;
   }
 
@@ -126,7 +129,10 @@ List<BudgetCheck> checkBudget(
   }
   if (budget.p95FrameMs != null) {
     checks.add(BudgetCheck(
-        metric: 'p95FrameMs', limit: budget.p95FrameMs!, actual: p95, unit: 'ms'));
+        metric: 'p95FrameMs',
+        limit: budget.p95FrameMs!,
+        actual: p95,
+        unit: 'ms'));
   }
   if (budget.jankyFramePercent != null) {
     checks.add(BudgetCheck(
@@ -139,7 +145,8 @@ List<BudgetCheck> checkBudget(
   if (budget.memoryGrowthMbPerVisit != null) {
     double? growth;
     if (measure != null) {
-      final projections = (measure['projections'] as List? ?? const []).whereType<Map>();
+      final projections =
+          (measure['projections'] as List? ?? const []).whereType<Map>();
       if (projections.isNotEmpty) {
         final first = projections.first;
         final bytes = (first['growthPerVisitBytes'] as num?)?.toDouble();
@@ -162,7 +169,8 @@ List<BudgetCheck> checkBudget(
     } else if (baseline != null) {
       before = (baseline['totalBytes'] as num?)?.toInt();
     }
-    final increase = (after != null && before != null) ? (after - before).toDouble() : null;
+    final increase =
+        (after != null && before != null) ? (after - before).toDouble() : null;
     checks.add(BudgetCheck(
         metric: 'installSizeIncreaseBytes',
         limit: budget.installSizeIncreaseBytes!.toDouble(),
@@ -171,9 +179,14 @@ List<BudgetCheck> checkBudget(
   }
 
   if (budget.startupMs != null) {
-    final ms = startup == null ? null : (startup['timeToFirstFrameMs'] as num?)?.toDouble();
+    final ms = startup == null
+        ? null
+        : (startup['timeToFirstFrameMs'] as num?)?.toDouble();
     checks.add(BudgetCheck(
-        metric: 'startupMs', limit: budget.startupMs!.toDouble(), actual: ms, unit: 'ms'));
+        metric: 'startupMs',
+        limit: budget.startupMs!.toDouble(),
+        actual: ms,
+        unit: 'ms'));
   }
 
   return checks;

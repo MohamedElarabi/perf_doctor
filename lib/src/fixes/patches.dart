@@ -33,7 +33,8 @@ class PatchProposal {
   final Loc reason;
   final String diff;
 
-  String get fileName => '$rule-${p.basenameWithoutExtension(file)}-$line.patch';
+  String get fileName =>
+      '$rule-${p.basenameWithoutExtension(file)}-$line.patch';
 }
 
 /// Builds proposals for the issues that have a known shape but no safe automatic
@@ -66,13 +67,14 @@ List<PatchProposal> buildPatches(
   if (out.isEmpty) {
     notes?.add(const Loc(
         'Nothing to propose: every finding either has a proven automatic fix or no safe '
-        'edit shape.',
+            'edit shape.',
         'مفيش حاجة نقترحها: كل نتيجة إما ليها إصلاح تلقائي مؤكد أو ملهاش شكل تعديل آمن.'));
   }
   return out;
 }
 
-PatchProposal? _propose(Issue issue, String file, List<String> lines, String source) {
+PatchProposal? _propose(
+    Issue issue, String file, List<String> lines, String source) {
   final lineIndex = issue.line - 1;
   if (lineIndex < 0 || lineIndex >= lines.length) return null;
   final line = lines[lineIndex];
@@ -86,8 +88,8 @@ PatchProposal? _propose(Issue issue, String file, List<String> lines, String sou
       final target = match.group(1)!;
       final callback = match.group(2)!.trim();
       final edited = [...lines];
-      final disposeIndex = edited.indexWhere((l) => l.trim() == 'void dispose() {' ||
-          l.trim() == '@override' && false);
+      final disposeIndex = edited.indexWhere((l) =>
+          l.trim() == 'void dispose() {' || l.trim() == '@override' && false);
       if (disposeIndex < 0) return null;
       edited.insert(disposeIndex + 1, '    $target.removeListener($callback);');
       return PatchProposal(
@@ -96,9 +98,9 @@ PatchProposal? _propose(Issue issue, String file, List<String> lines, String sou
         line: issue.line,
         reason: const Loc(
           'Proposal only: the tool can see the callback name here, but it cannot prove the '
-          'listener is not needed after this screen. Review the removal before taking it.',
+              'listener is not needed after this screen. Review the removal before taking it.',
           'اقتراح فقط: الأداة شايفة اسم الكولباك هنا، بس مش تقدر تثبت إن المستمع مش محتاج بعد '
-          'الشاشة دي. راجع الإزالة قبل ما تاخدها.',
+              'الشاشة دي. راجع الإزالة قبل ما تاخدها.',
         ),
         diff: unifiedDiff(file, source, edited.join('\n')),
       );
@@ -108,7 +110,8 @@ PatchProposal? _propose(Issue issue, String file, List<String> lines, String sou
     case 'PERF009':
       if (!line.contains('.get(') && !line.contains('.post(')) return null;
       final edited = [...lines];
-      edited[lineIndex] = line.replaceFirst(RegExp(r'\);\s*$'), ', timeout: const Duration(seconds: 10));');
+      edited[lineIndex] = line.replaceFirst(
+          RegExp(r'\);\s*$'), ', timeout: const Duration(seconds: 10));');
       if (edited[lineIndex] == line) return null;
       return PatchProposal(
         rule: issue.rule.code,
@@ -116,7 +119,7 @@ PatchProposal? _propose(Issue issue, String file, List<String> lines, String sou
         line: issue.line,
         reason: const Loc(
           'Proposal only: 10 seconds is a guess, not a measurement. Confirm the value with the '
-          'endpoint owner before applying.',
+              'endpoint owner before applying.',
           'اقتراح فقط: 10 ثواني تخمين مش قياس. أكّد الرقم مع صاحب الـendpoint قبل التطبيق.',
         ),
         diff: unifiedDiff(file, source, edited.join('\n')),
@@ -127,16 +130,17 @@ PatchProposal? _propose(Issue issue, String file, List<String> lines, String sou
       final match = RegExp(r'maxNrOfCacheObjects:\s*null').firstMatch(line);
       if (match == null) return null;
       final edited = [...lines];
-      edited[lineIndex] = line.replaceFirst('maxNrOfCacheObjects: null', 'maxNrOfCacheObjects: 200');
+      edited[lineIndex] = line.replaceFirst(
+          'maxNrOfCacheObjects: null', 'maxNrOfCacheObjects: 200');
       return PatchProposal(
         rule: issue.rule.code,
         file: file,
         line: issue.line,
         reason: const Loc(
           'Proposal only: 200 entries is a starting point. The right bound depends on what the '
-          'app caches and how large those objects are.',
+              'app caches and how large those objects are.',
           'اقتراح فقط: 200 مدخل نقطة بداية. الحد الصح بيعتمد على التطبيق بيكاش إيه وحجم '
-          'الكائنات.',
+              'الكائنات.',
         ),
         diff: unifiedDiff(file, source, edited.join('\n')),
       );
@@ -163,7 +167,8 @@ List<String> writePatches(List<PatchProposal> proposals, String root) {
     final file = File(p.join(dir.path, proposal.fileName));
     // A unified diff must end with a newline, or the last context line reads as
     // "no newline at end of file" and git apply refuses the patch.
-    final diff = proposal.diff.endsWith('\n') ? proposal.diff : '${proposal.diff}\n';
+    final diff =
+        proposal.diff.endsWith('\n') ? proposal.diff : '${proposal.diff}\n';
     file.writeAsStringSync('$header$diff');
     written.add(file.path);
   }
@@ -207,12 +212,16 @@ Report patchReport(List<PatchProposal> proposals, {required String root}) {
         titleAr: 'الفروقات',
         bodyEn: proposals.isEmpty
             ? 'No proposals.\n'
-            : proposals.map((p0) => '### `${p0.file}:${p0.line}` · ${p0.rule}\n\n'
-                'Why a proposal: ${p0.reason.en}\n\n```diff\n${p0.diff}```\n').join('\n'),
+            : proposals
+                .map((p0) => '### `${p0.file}:${p0.line}` · ${p0.rule}\n\n'
+                    'Why a proposal: ${p0.reason.en}\n\n```diff\n${p0.diff}```\n')
+                .join('\n'),
         bodyAr: proposals.isEmpty
             ? 'مفيش اقتراحات.\n'
-            : proposals.map((p0) => '### `${p0.file}:${p0.line}` · ${p0.rule}\n\n'
-                'ليه اقتراح: ${p0.reason.ar}\n\n```diff\n${p0.diff}```\n').join('\n'),
+            : proposals
+                .map((p0) => '### `${p0.file}:${p0.line}` · ${p0.rule}\n\n'
+                    'ليه اقتراح: ${p0.reason.ar}\n\n```diff\n${p0.diff}```\n')
+                .join('\n'),
       ),
     ],
     facts: {'proposals': proposals.length, 'applied': 0},

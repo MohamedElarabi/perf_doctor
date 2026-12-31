@@ -5,7 +5,8 @@ import 'dart:typed_data';
 
 /// Returns a unified diff of [before] -> [after], or an empty string when the
 /// two are identical. [path] is only used in the hunk header.
-String unifiedDiff(String path, String before, String after, {int context = 3}) {
+String unifiedDiff(String path, String before, String after,
+    {int context = 3}) {
   if (before == after) return '';
   final a = before.split('\n');
   final b = after.split('\n');
@@ -24,7 +25,8 @@ String unifiedDiff(String path, String before, String after, {int context = 3}) 
     // [context] equal lines separate it from the next change.
     var start = i;
     var back = 0;
-    while (start > 0 && script[start - 1].kind == _Kind.equal && back < context) {
+    while (
+        start > 0 && script[start - 1].kind == _Kind.equal && back < context) {
       start--;
       back++;
     }

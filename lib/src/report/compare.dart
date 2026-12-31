@@ -36,7 +36,8 @@ List<Map<String, Object?>> regressions(Map<String, Object?> delta) {
 }
 
 /// Compares two report JSON maps (from `scan --json` or `measure --json`).
-Map<String, Object?> compareReports(Map<String, dynamic> before, Map<String, dynamic> after) {
+Map<String, Object?> compareReports(
+    Map<String, dynamic> before, Map<String, dynamic> after) {
   final out = <String, Object?>{};
 
   if (before.containsKey('issues') ||
@@ -68,14 +69,16 @@ Map<String, Object?> compareReports(Map<String, dynamic> before, Map<String, dyn
     out['memory'] = {
       'heapBefore': bm['heapAfter'],
       'heapAfter': am['heapAfter'],
-      'deltaBytes': ((am['heapAfter'] as num?) ?? 0) - ((bm['heapAfter'] as num?) ?? 0),
+      'deltaBytes':
+          ((am['heapAfter'] as num?) ?? 0) - ((bm['heapAfter'] as num?) ?? 0),
     };
   }
   if (before.containsKey('totalBytes') || after.containsKey('totalBytes')) {
     out['size'] = {
       'before': before['totalBytes'],
       'after': after['totalBytes'],
-      'delta': ((after['totalBytes'] as num?) ?? 0) - ((before['totalBytes'] as num?) ?? 0),
+      'delta': ((after['totalBytes'] as num?) ?? 0) -
+          ((before['totalBytes'] as num?) ?? 0),
     };
   }
   return out;
@@ -110,7 +113,8 @@ String renderCompare(Map<String, Object?> delta, {required bool arabic}) {
     final byRule = issues['byRule'] as List?;
     if (byRule != null) {
       b.writeln();
-      b.writeln(arabic ? '| القاعدة | قبل | بعد |' : '| Rule | Before | After |');
+      b.writeln(
+          arabic ? '| القاعدة | قبل | بعد |' : '| Rule | Before | After |');
       b.writeln('|---|---|---|');
       for (final row in byRule) {
         final m = row as Map;
@@ -126,9 +130,16 @@ String renderCompare(Map<String, Object?> delta, {required bool arabic}) {
     if (bf != null && af != null) {
       b.writeln(arabic ? '## الفريمات' : '## Frames');
       b.writeln();
-      b.writeln(arabic ? '| المقياس | قبل | بعد |' : '| Metric | Before | After |');
+      b.writeln(
+          arabic ? '| المقياس | قبل | بعد |' : '| Metric | Before | After |');
       b.writeln('|---|---|---|');
-      for (final key in ['count', 'janky', 'buildP50Ms', 'buildP95Ms', 'rasterP95Ms']) {
+      for (final key in [
+        'count',
+        'janky',
+        'buildP50Ms',
+        'buildP95Ms',
+        'rasterP95Ms'
+      ]) {
         b.writeln('| $key | ${bf[key]} | ${af[key]} |');
       }
       b.writeln();

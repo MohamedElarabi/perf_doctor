@@ -55,11 +55,12 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
       location: Location(file: row.path, line: 1),
       recommendation: Loc(
           'Downscale to $maxSide px on the longest side. `perf_doctor size --fix . --write` '
-          'does it and prints the measured saving.',
+              'does it and prints the measured saving.',
           'صغّرها لـ$maxSide بكسل على أطول ضلع. `perf_doctor size --fix . --write` بيعملها '
-          'وبيطبع المكسب المقاس.'),
+              'وبيطبع المكسب المقاس.'),
       evidence: {
-        'title': Loc('Image larger than any screen needs', 'صورة أكبر من أي شاشة'),
+        'title':
+            Loc('Image larger than any screen needs', 'صورة أكبر من أي شاشة'),
         'detail': Loc('${row.width}x${row.height}, ${humanBytes(row.bytes)}',
             '${row.width}x${row.height}، ${humanBytes(row.bytes)}'),
       },
@@ -79,11 +80,12 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
       location: Location(file: row.path, line: 1),
       recommendation: const Loc(
           'A large PNG is usually a photo. Re-exporting it as JPEG or WebP cuts the bytes; '
-          'the tool does not convert formats for you, because the asset name would change.',
+              'the tool does not convert formats for you, because the asset name would change.',
           'PNG كبير غالباً صورة فوتوغرافية. تصديرها JPEG أو WebP بيقلل الحجم؛ الأداة مش '
-          'بتحوّل الصيغة لوحدها عشان اسم الأصل هيتغير.'),
+              'بتحوّل الصيغة لوحدها عشان اسم الأصل هيتغير.'),
       evidence: {
-        'title': Loc('PNG holding photographic content', 'PNG شايل محتوى فوتوغرافي'),
+        'title':
+            Loc('PNG holding photographic content', 'PNG شايل محتوى فوتوغرافي'),
         'detail': Loc('${humanBytes(row.bytes)} for ${row.width}x${row.height}',
             '${humanBytes(row.bytes)} لـ${row.width}x${row.height}'),
       },
@@ -99,10 +101,12 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
       severity: 'low',
       confidence: Confidence.proven,
       location: Location(file: entry.value.first, line: 1),
-      recommendation: const Loc('Keep one copy and point both references at it.',
+      recommendation: const Loc(
+          'Keep one copy and point both references at it.',
           'خلي نسخة واحدة وخلّي الاتنين يشاوروا عليها.'),
       evidence: {
-        'title': Loc('Identical files stored twice', 'ملفات متطابقة متخزنة مرتين'),
+        'title':
+            Loc('Identical files stored twice', 'ملفات متطابقة متخزنة مرتين'),
         'detail': Loc(entry.value.join(', '), entry.value.join(', ')),
       },
     ));
@@ -118,28 +122,31 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
       confidence: Confidence.likely,
       recommendation: const Loc(
           'Set cacheWidth/cacheHeight on the images a screen shows small, so the cache holds '
-          'decoded copies at display size instead of full size.',
+              'decoded copies at display size instead of full size.',
           'حدّد cacheWidth/cacheHeight للصور اللي بتتعرض صغيرة، عشان الكاش يحتفظ بنسخ '
-          'بحجم العرض مش بالحجم الكامل.'),
+              'بحجم العرض مش بالحجم الكامل.'),
       evidence: {
-        'title': Loc('Decoded image weight is large', 'وزن الصور بعد فك الضغط كبير'),
+        'title':
+            Loc('Decoded image weight is large', 'وزن الصور بعد فك الضغط كبير'),
         'detail': Loc(
             '${humanBytes(decodedTotal)} if every asset were decoded at once, against a '
-            'default 100 MB image cache',
+                'default 100 MB image cache',
             '${humanBytes(decodedTotal)} لو كل الأصول اتفك ضغطها مرة واحدة، مقابل كاش صور '
-            'افتراضي 100 ميجا'),
+                'افتراضي 100 ميجا'),
       },
     ));
   }
 
   // What the fix would actually produce, measured.
-  final plan = downscaleImages(root, maxSide: maxSide, jpegQuality: jpegQuality, dryRun: true);
+  final plan = downscaleImages(root,
+      maxSide: maxSide, jpegQuality: jpegQuality, dryRun: true);
   final preview = StringBuffer();
   if (plan.resizes.isNotEmpty) {
     preview.writeln('| File | Before | After | Saved |');
     preview.writeln('|---|---|---|---|');
     for (final r in plan.resizes) {
-      preview.writeln('| `${r.path}` | ${humanBytes(r.beforeBytes)} | ${humanBytes(r.afterBytes)} | '
+      preview.writeln(
+          '| `${r.path}` | ${humanBytes(r.beforeBytes)} | ${humanBytes(r.afterBytes)} | '
           '${humanBytes(r.savedBytes)} |');
     }
   }
@@ -155,7 +162,8 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
           'على القرص: ${humanBytes(rows.fold<int>(0, (s, r) => s + r.bytes))}'),
       Loc('Decoded at once: ${humanBytes(decodedTotal)}',
           'لو اتفكوا مرة واحدة: ${humanBytes(decodedTotal)}'),
-      Loc('The fix would save ${humanBytes(plan.savedBytes)} across ${plan.resizes.length} file(s), '
+      Loc(
+          'The fix would save ${humanBytes(plan.savedBytes)} across ${plan.resizes.length} file(s), '
               'measured by re-encoding in memory.',
           'الإصلاح هيوفّر ${humanBytes(plan.savedBytes)} في ${plan.resizes.length} ملف، '
               'مقاس بإعادة الترميز في الذاكرة.'),
@@ -165,8 +173,11 @@ Report imagesReport(String root, {int maxSide = 2048, int jpegQuality = 85}) {
       ReportSection(
         titleEn: 'Before and after',
         titleAr: 'قبل وبعد',
-        bodyEn: plan.resizes.isEmpty ? 'Nothing would get smaller.\n' : preview.toString(),
-        bodyAr: plan.resizes.isEmpty ? 'مفيش حاجة هتصغر.\n' : preview.toString(),
+        bodyEn: plan.resizes.isEmpty
+            ? 'Nothing would get smaller.\n'
+            : preview.toString(),
+        bodyAr:
+            plan.resizes.isEmpty ? 'مفيش حاجة هتصغر.\n' : preview.toString(),
       ),
       ReportSection(
         titleEn: 'Every image',
@@ -222,12 +233,12 @@ List<File> _imageFiles(String root) {
 
 String _table(List<_ImageRow> rows, {required bool arabic}) {
   final b = StringBuffer();
-  b.writeln(arabic
-      ? '| الملف | الحجم | الأبعاد |'
-      : '| File | Size | Dimensions |');
+  b.writeln(
+      arabic ? '| الملف | الحجم | الأبعاد |' : '| File | Size | Dimensions |');
   b.writeln('|---|---|---|');
   for (final r in rows) {
-    b.writeln('| `${r.path}` | ${humanBytes(r.bytes)} | ${r.width}x${r.height} |');
+    b.writeln(
+        '| `${r.path}` | ${humanBytes(r.bytes)} | ${r.width}x${r.height} |');
   }
   return b.toString();
 }

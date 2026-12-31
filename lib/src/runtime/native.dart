@@ -32,7 +32,8 @@ Report nativeReport({
   var source = 'unknown';
   final durationsMs = <double>[];
 
-  if (text.contains('Flags,FrameTimelineVsyncId') || text.contains('IntendedVsync')) {
+  if (text.contains('Flags,FrameTimelineVsyncId') ||
+      text.contains('IntendedVsync')) {
     source = 'dumpsys gfxinfo framestats';
     final lines = text.split('\n');
     var header = <String>[];
@@ -73,7 +74,8 @@ Report nativeReport({
       final durIndex = header.indexOf('dur');
       final nameIndex = header.indexOf('name');
       if (durIndex < 0 || cells.length <= durIndex) continue;
-      final name = nameIndex >= 0 && cells.length > nameIndex ? cells[nameIndex] : '';
+      final name =
+          nameIndex >= 0 && cells.length > nameIndex ? cells[nameIndex] : '';
       if (!name.toLowerCase().contains('frame')) continue;
       final us = double.tryParse(cells[durIndex].trim());
       if (us == null) continue;
@@ -95,12 +97,13 @@ Report nativeReport({
       confidence: Confidence.proven,
       recommendation: Loc(
           '$over of ${durationsMs.length} native frames missed the ${budgetMs.toStringAsFixed(1)} ms '
-          'budget. Pair this with `perf_doctor trace` on a Flutter build to see whether the '
-          'miss is in the engine or in Dart.',
+              'budget. Pair this with `perf_doctor trace` on a Flutter build to see whether the '
+              'miss is in the engine or in Dart.',
           '$over من ${durationsMs.length} فريم نظام عدّوا ميزانية ${budgetMs.toStringAsFixed(1)} '
-          'مللي. اجمعه مع `perf_doctor trace` على بناء Flutter عشان تعرف الغلط في المحرك ولا في Dart.'),
+              'مللي. اجمعه مع `perf_doctor trace` على بناء Flutter عشان تعرف الغلط في المحرك ولا في Dart.'),
       evidence: {
-        'title': const Loc('Native frames over budget', 'فريمات نظام عدّت الميزانية'),
+        'title': const Loc(
+            'Native frames over budget', 'فريمات نظام عدّت الميزانية'),
         'detail': Loc('p95 ${p95.toStringAsFixed(1)} ms from $source',
             'p95 ${p95.toStringAsFixed(1)} مللي من $source'),
       },
@@ -114,23 +117,31 @@ Report nativeReport({
     root: path,
     summary: [
       Loc('Source: $source', 'المصدر: $source'),
-      Loc('Frames parsed: ${durationsMs.length}', 'الفريمات المقروءة: ${durationsMs.length}'),
+      Loc('Frames parsed: ${durationsMs.length}',
+          'الفريمات المقروءة: ${durationsMs.length}'),
       Loc('Over the ${budgetMs.toStringAsFixed(1)} ms budget: $over',
           'اللي عدّت ميزانية ${budgetMs.toStringAsFixed(1)} مللي: $over'),
       if (durationsMs.isNotEmpty)
-        Loc('p50 ${_pct(durationsMs, 0.5).toStringAsFixed(1)} ms · '
+        Loc(
+            'p50 ${_pct(durationsMs, 0.5).toStringAsFixed(1)} ms · '
                 'p95 ${p95.toStringAsFixed(1)} ms · '
                 'worst ${durationsMs.reduce((a, b) => a > b ? a : b).toStringAsFixed(1)} ms',
             'p50 ${_pct(durationsMs, 0.5).toStringAsFixed(1)} مللي · '
                 'p95 ${p95.toStringAsFixed(1)} مللي · '
                 'أسوأ ${durationsMs.reduce((a, b) => a > b ? a : b).toStringAsFixed(1)} مللي'),
-      Loc('This reads a capture; the tool cannot start a native profiler without a device and '
+      Loc(
+          'This reads a capture; the tool cannot start a native profiler without a device and '
               'an SDK.',
           'ده بيقرأ تسجيل جاهز؛ الأداة مش بتشغّل بروفايلر النظام من غير جهاز وSDK.'),
     ],
     findings: findings,
     notes: notes,
-    facts: {'frames': durationsMs.length, 'overBudget': over, 'p95Ms': p95, 'source': source},
+    facts: {
+      'frames': durationsMs.length,
+      'overBudget': over,
+      'p95Ms': p95,
+      'source': source
+    },
   );
 }
 

@@ -42,8 +42,10 @@ void main() {
 
     test('the same path hashes the same way twice, different paths do not', () {
       const privacy = PrivacyMode();
-      String label(String url) => privacy.redact({'url': url})['pathLabel'] as String;
-      expect(label('https://a.example.com/v1/orders'), label('https://b.example.com/v1/orders'));
+      String label(String url) =>
+          privacy.redact({'url': url})['pathLabel'] as String;
+      expect(label('https://a.example.com/v1/orders'),
+          label('https://b.example.com/v1/orders'));
       expect(label('https://a.example.com/v1/orders'),
           isNot(label('https://a.example.com/v1/users')));
     });
@@ -96,7 +98,8 @@ void main() {
   });
 
   group('crashes', () {
-    test('a stack frame in the same file is a match, a different screen is not', () {
+    test('a stack frame in the same file is a match, a different screen is not',
+        () {
       final findings = [
         Finding(
           id: 'MEM001',
@@ -149,7 +152,8 @@ void main() {
   debugPrint('fine');
 }
 ''');
-      File(p.join(root.path, '.perf_doctor', 'rules.json')).writeAsStringSync(jsonEncode({
+      File(p.join(root.path, '.perf_doctor', 'rules.json'))
+          .writeAsStringSync(jsonEncode({
         'rules': [
           {
             'code': 'TEAM001',
@@ -203,7 +207,8 @@ void main() {
         ],
       }));
       final history = readHistory(dir.path);
-      final sizeSeries = history.series.firstWhere((s) => s.metric.contains('size'));
+      final sizeSeries =
+          history.series.firstWhere((s) => s.metric.contains('size'));
       expect(sizeSeries.isRising, isTrue);
       final findings = historyFindings(history);
       expect(findings.map((f) => f.id), contains('TREND002'));
@@ -214,13 +219,24 @@ void main() {
   group('multi-device', () {
     test('two devices are shown side by side and no verdict is claimed', () {
       final report = multiDeviceReport([
-        DeviceRun(label: 'Pixel 4a', source: 'a.json', frames: 300, p95Ms: 18.2, jankyPercent: 6),
-        DeviceRun(label: 'Pixel 8', source: 'b.json', frames: 300, p95Ms: 7.9, jankyPercent: 0.3),
+        DeviceRun(
+            label: 'Pixel 4a',
+            source: 'a.json',
+            frames: 300,
+            p95Ms: 18.2,
+            jankyPercent: 6),
+        DeviceRun(
+            label: 'Pixel 8',
+            source: 'b.json',
+            frames: 300,
+            p95Ms: 7.9,
+            jankyPercent: 0.3),
       ], frameBudgetMs: 16.7);
       final text = report.sections.first.bodyEn;
       expect(text, contains('Pixel 4a'));
       expect(text, contains('Pixel 8'));
-      expect(report.notes.map((n) => n.en).join(' '), contains('not a verdict'));
+      expect(
+          report.notes.map((n) => n.en).join(' '), contains('not a verdict'));
       expect(report.findings.map((f) => f.id), contains('DEVICE001'));
     });
   });
@@ -236,17 +252,31 @@ void main() {
         // count is 0 too, not the first screen's number.
         samples: [
           JourneySample(
-              atMs: 0, screen: '/', heapBytes: 10000000, rssBytes: 1, frames: 8, janky: 0,
-              requests: 1, exceptions: 0),
+              atMs: 0,
+              screen: '/',
+              heapBytes: 10000000,
+              rssBytes: 1,
+              frames: 8,
+              janky: 0,
+              requests: 1,
+              exceptions: 0),
           JourneySample(
-              atMs: 2000, screen: '/orders', heapBytes: 12000000, rssBytes: 1, frames: 0, janky: 0,
-              requests: 1, exceptions: 1),
+              atMs: 2000,
+              screen: '/orders',
+              heapBytes: 12000000,
+              rssBytes: 1,
+              frames: 0,
+              janky: 0,
+              requests: 1,
+              exceptions: 1),
         ],
         frames: [
           for (var i = 0; i < 8; i++) (ms: 5.0, screen: '/'),
           for (var i = 0; i < 4; i++) (ms: 22.0, screen: '/orders'),
         ],
-        requests: [(url: 'https://example.com/', ms: 1400, bytes: 577, screen: '/')],
+        requests: [
+          (url: 'https://example.com/', ms: 1400, bytes: 577, screen: '/')
+        ],
         exceptions: [(message: 'boom', screen: '/orders', atMs: 2100)],
         notes: const [],
       );
@@ -266,7 +296,8 @@ void main() {
           .firstWhere((line) => line.contains('| /orders |'));
       expect(ordersRow, contains('| 0 | 0 |'));
       // Round-trips through JSON, because a session is written and read back.
-      final again = Journey.fromJson(jsonDecode(jsonEncode(journey.toJson())) as Map<String, Object?>);
+      final again = Journey.fromJson(
+          jsonDecode(jsonEncode(journey.toJson())) as Map<String, Object?>);
       expect(again.frames.length, journey.frames.length);
       expect(again.exceptions.length, 1);
     });

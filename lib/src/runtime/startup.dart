@@ -32,7 +32,8 @@ Future<Report> startupReport({
       notes.add(Loc('$logPath does not exist.', '$logPath مش موجود.'));
     } else {
       try {
-        timings = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+        timings = (jsonDecode(file.readAsStringSync()) as Map)
+            .cast<String, Object?>();
       } catch (e) {
         notes.add(Loc('$logPath did not parse: $e', '$logPath ما اتحللش: $e'));
       }
@@ -52,14 +53,16 @@ Future<Report> startupReport({
             ? Loc('Measured from $origin.', 'مقاس من $origin.')
             : const Loc(
                 'The platform did not expose process launch time, so the clock started inside '
-                'the app and this is not a cold start. No number is claimed for cold start.',
+                    'the app and this is not a cold start. No number is claimed for cold start.',
                 'المنصة مش بتوفّر وقت تشغيل العملية، فالعدّ بدأ جوه التطبيق وده مش cold start. '
-                'مفيش رقم بنقوله للـcold start.'));
+                    'مفيش رقم بنقوله للـcold start.'));
       } else {
         await session.startTimeline();
         await Future<void>.delayed(const Duration(seconds: 2));
         var frames = framesFromTimeline(await session.timeline());
-        if (frames.isEmpty) frames = framesFromSnapshot(await session.appSnapshot());
+        if (frames.isEmpty) {
+          frames = framesFromSnapshot(await session.appSnapshot());
+        }
         if (frames.isNotEmpty) {
           timings = {
             'firstFrameObservedMs': frames.first.totalMs,
@@ -67,9 +70,9 @@ Future<Report> startupReport({
           };
           notes.add(const Loc(
               'No startup timestamps were available, so this is the first frame the tool saw '
-              'after connecting - not time to first frame from launch.',
+                  'after connecting - not time to first frame from launch.',
               'مفيش أرقام بدء متاحة، فده أول فريم شافته الأداة بعد الاتصال - مش زمن أول فريم '
-              'من لحظة التشغيل.'));
+                  'من لحظة التشغيل.'));
         }
       }
     } finally {
@@ -87,21 +90,23 @@ Future<Report> startupReport({
         type: 'startup',
         severity: issue.rule.severity.name,
         confidence: issue.rule.confidence,
-        location: Location(file: issue.file, line: issue.line, column: issue.column),
+        location:
+            Location(file: issue.file, line: issue.line, column: issue.column),
         recommendation: Loc(issue.rule.fixEn, issue.rule.fixAr),
         evidence: {
           'title': Loc(issue.rule.titleEn, issue.rule.titleAr),
           'why': Loc(issue.rule.whyEn, issue.rule.whyAr),
-          if (issue.detailEn != null) 'detail': Loc(issue.detailEn!, issue.detailAr ?? issue.detailEn!),
+          if (issue.detailEn != null)
+            'detail': Loc(issue.detailEn!, issue.detailAr ?? issue.detailEn!),
         },
         fixAvailable: issue.fixable,
       ));
     }
     notes.add(Loc(
         'Work found in the source before the first frame is listed below: it runs on every '
-        'launch, so it is startup cost even when no number was measured for it.',
+            'launch, so it is startup cost even when no number was measured for it.',
         'الشغل اللي في الكود قبل أول فريم مذكور تحت: بيتنفذ في كل تشغيل، فهو تكلفة بدء حتى '
-        'لو مفيش رقم مقاس ليه.'));
+            'لو مفيش رقم مقاس ليه.'));
   }
 
   final fromLaunch = timings?['processLaunchAvailable'] == true;
@@ -135,22 +140,29 @@ Future<Report> startupReport({
     titleEn: 'Startup',
     titleAr: 'البدء',
     summary: [
-      if (cold != null) Loc('Cold start: ${cold.toStringAsFixed(0)} ms', 'Cold start: ${cold.toStringAsFixed(0)} مللي'),
-      if (warm != null) Loc('Warm start: ${warm.toStringAsFixed(0)} ms', 'Warm start: ${warm.toStringAsFixed(0)} مللي'),
+      if (cold != null)
+        Loc('Cold start: ${cold.toStringAsFixed(0)} ms',
+            'Cold start: ${cold.toStringAsFixed(0)} مللي'),
+      if (warm != null)
+        Loc('Warm start: ${warm.toStringAsFixed(0)} ms',
+            'Warm start: ${warm.toStringAsFixed(0)} مللي'),
       if (ttff != null)
-        Loc('Time to first frame: ${ttff.toStringAsFixed(0)} ms '
+        Loc(
+            'Time to first frame: ${ttff.toStringAsFixed(0)} ms '
                 '(${fromLaunch ? 'from process launch' : 'from inside the app'})',
             'زمن أول فريم: ${ttff.toStringAsFixed(0)} مللي '
                 '(${fromLaunch ? 'من تشغيل العملية' : 'من جوه التطبيق'})'),
       if (!fromLaunch && timings != null)
-        Loc('Cold start is not reported: this platform does not expose process launch time '
+        Loc(
+            'Cold start is not reported: this platform does not expose process launch time '
                 'to Dart without a plugin.',
             'الـcold start مش مقاس: المنصة دي مش بتوفّر وقت تشغيل العملية لـDart من غير إضافة.'),
       if (interactive != null)
         Loc('Time to interactive: ${interactive.toStringAsFixed(0)} ms',
             'زمن التفاعل: ${interactive.toStringAsFixed(0)} مللي'),
       if (ttff == null && cold == null && warm == null)
-        Loc('No startup timing was measured in this run. Cold start needs timestamps taken '
+        Loc(
+            'No startup timing was measured in this run. Cold start needs timestamps taken '
                 'inside the app before the tool connects; pass --log with the app\'s startup '
                 'JSON, or register the runtime helper.',
             'مفيش توقيت بدء اتقاس في التشغيلة دي. الـcold start محتاج أرقام من جوه التطبيق قبل '
@@ -182,7 +194,15 @@ Future<Report> benchmarkReport(
   final session = await VmSession.connect(uri, isolateHint: isolateHint);
   final notes = [...session.notes];
   final budget = frameBudgetMs(refreshHz);
-  final results = <({String name, int run, double p95, double worst, int janky, int frames, int heap})>[];
+  final results = <({
+    String name,
+    int run,
+    double p95,
+    double worst,
+    int janky,
+    int frames,
+    int heap
+  })>[];
   final findings = <Finding>[];
   try {
     for (final scenario in scenarios) {
@@ -190,10 +210,13 @@ Future<Report> benchmarkReport(
         await session.startTimeline();
         await Future<void>.delayed(Duration(seconds: scenario.seconds));
         var frames = framesFromTimeline(await session.timeline());
-        if (frames.isEmpty) frames = framesFromSnapshot(await session.appSnapshot());
+        if (frames.isEmpty) {
+          frames = framesFromSnapshot(await session.appSnapshot());
+        }
         final totals = [for (final f in frames) f.totalMs];
         final p95 = _pct(totals, 0.95);
-        final worst = totals.isEmpty ? 0.0 : totals.reduce((a, b) => a > b ? a : b);
+        final worst =
+            totals.isEmpty ? 0.0 : totals.reduce((a, b) => a > b ? a : b);
         final janky = frames.where((f) => f.totalMs > budget).length;
         final heap = (await session.memoryUsage()).heap;
         results.add((
@@ -211,7 +234,17 @@ Future<Report> benchmarkReport(
     await session.close();
   }
 
-  final byScenario = <String, List<({String name, int run, double p95, double worst, int janky, int frames, int heap})>>{};
+  final byScenario = <String,
+      List<
+          ({
+            String name,
+            int run,
+            double p95,
+            double worst,
+            int janky,
+            int frames,
+            int heap
+          })>>{};
   for (final r in results) {
     (byScenario[r.name] ??= []).add(r);
   }
@@ -226,9 +259,9 @@ Future<Report> benchmarkReport(
         confidence: Confidence.proven,
         recommendation: Loc(
             'Scenario "${entry.key}" has a median p95 of ${median.toStringAsFixed(1)} ms against '
-            'a ${budget.toStringAsFixed(1)} ms budget. Fix this scenario before shipping it.',
+                'a ${budget.toStringAsFixed(1)} ms budget. Fix this scenario before shipping it.',
             'السيناريو "${entry.key}" وسيط p95 بتاعه ${median.toStringAsFixed(1)} مللي مقابل '
-            'ميزانية ${budget.toStringAsFixed(1)} مللي. صلّحه قبل النشر.'),
+                'ميزانية ${budget.toStringAsFixed(1)} مللي. صلّحه قبل النشر.'),
         evidence: {
           'title': const Loc('Scenario over budget', 'سيناريو عدّى الميزانية'),
           'detail': Loc(
@@ -283,7 +316,17 @@ Future<Report> benchmarkReport(
 }
 
 String _benchTable(
-    List<({String name, int run, double p95, double worst, int janky, int frames, int heap})> results,
+    List<
+            ({
+              String name,
+              int run,
+              double p95,
+              double worst,
+              int janky,
+              int frames,
+              int heap
+            })>
+        results,
     {required bool arabic}) {
   final b = StringBuffer();
   b.writeln(arabic
@@ -305,7 +348,8 @@ double _pct(List<double> values, double p) {
 }
 
 /// Reads the scenario file: `{"scenarios": [{"name": "open cart", "seconds": 10}]}`.
-List<({String name, int seconds})> readScenarios(String? path, List<Loc> notes) {
+List<({String name, int seconds})> readScenarios(
+    String? path, List<Loc> notes) {
   if (path == null) return [(name: 'default', seconds: 10)];
   final file = File(p.absolute(path));
   if (!file.existsSync()) {
@@ -313,11 +357,15 @@ List<({String name, int seconds})> readScenarios(String? path, List<Loc> notes) 
     return const [];
   }
   try {
-    final data = (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
+    final data =
+        (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>();
     final list = (data['scenarios'] as List? ?? const []).whereType<Map>();
     return [
       for (final s in list)
-        (name: (s['name'] ?? 'scenario').toString(), seconds: (s['seconds'] as num?)?.toInt() ?? 10)
+        (
+          name: (s['name'] ?? 'scenario').toString(),
+          seconds: (s['seconds'] as num?)?.toInt() ?? 10
+        )
     ];
   } catch (e) {
     notes.add(Loc('$path did not parse: $e', '$path ما اتحللش: $e'));

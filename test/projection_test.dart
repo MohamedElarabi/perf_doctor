@@ -1,7 +1,9 @@
 import 'package:perf_doctor/perf_doctor.dart';
 import 'package:test/test.dart';
 
-Map<String, Object?> _snapshot(List<Map<String, Object?>> screens, {int? rss}) => {
+Map<String, Object?> _snapshot(List<Map<String, Object?>> screens,
+        {int? rss}) =>
+    {
       'screens': screens,
       'memory': {'rssBytes': rss},
     };

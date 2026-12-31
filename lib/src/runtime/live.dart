@@ -43,14 +43,18 @@ Future<Report> watchReport(
         if (frames.isNotEmpty) snapshotFrames = true;
       }
       final mem = await session.memoryUsage();
-      final p95 = frames.isEmpty ? 0.0 : _pct([for (final f in frames) f.totalMs], 0.95);
+      final p95 = frames.isEmpty
+          ? 0.0
+          : _pct([for (final f in frames) f.totalMs], 0.95);
       final janky = frames.where((f) => f.totalMs > budget).length;
       worstP95 = p95 > worstP95 ? p95 : worstP95;
       jankyTotal += janky;
       frameTotal += frames.length;
-      samples.add((heap: mem.heap, p95: p95, frames: frames.length, janky: janky));
+      samples
+          .add((heap: mem.heap, p95: p95, frames: frames.length, janky: janky));
       final growthMb = (mem.heap - firstHeap) / 1000000;
-      onTick?.call('frames so far $frameTotal · this window: ${frames.length} frames, '
+      onTick?.call(
+          'frames so far $frameTotal · this window: ${frames.length} frames, '
           'p95 ${p95.toStringAsFixed(1)}ms, $janky over budget · heap ${humanBytes(mem.heap)} '
           '(${growthMb >= 0 ? '+' : ''}${growthMb.toStringAsFixed(1)} MB)');
       if (!warnedJank && p95 > budget * 1.5 && frames.isNotEmpty) {
@@ -62,17 +66,17 @@ Future<Report> watchReport(
           confidence: Confidence.proven,
           recommendation: const Loc(
               'A frame window is over budget while the app runs. Run `perf_doctor trace` on '
-              'the same session to see which phase owned it.',
+                  'the same session to see which phase owned it.',
               'نافذة فريمات عدّت الميزانية والتطبيق شغال. شغّل `perf_doctor trace` على نفس '
-              'الجلسة عشان تعرف مين السبب.'),
+                  'الجلسة عشان تعرف مين السبب.'),
           evidence: {
             'title': const Loc('Frames over budget while watching',
                 'فريمات عدّت الميزانية أثناء المراقبة'),
             'detail': Loc(
                 'p95 ${p95.toStringAsFixed(1)} ms against a ${budget.toStringAsFixed(1)} ms '
-                'budget for ${refreshHz}Hz',
+                    'budget for ${refreshHz}Hz',
                 'p95 ${p95.toStringAsFixed(1)} مللي مقابل ميزانية ${budget.toStringAsFixed(1)} '
-                'مللي لشاشة $refreshHz هرتز'),
+                    'مللي لشاشة $refreshHz هرتز'),
           },
         ));
       }
@@ -85,16 +89,17 @@ Future<Report> watchReport(
           confidence: Confidence.likely,
           recommendation: const Loc(
               'Heap grew while the app sat still. Confirm with `perf_doctor memory` before '
-              'calling it a leak: growth can be caches filling up.',
+                  'calling it a leak: growth can be caches filling up.',
               'الـheap كبر والتطبيق مش بيعمل حاجة. أكّد بـ`perf_doctor memory` قبل ما تسميه '
-              'تسريب: ممكن يكون كاش بيمتلي.'),
+                  'تسريب: ممكن يكون كاش بيمتلي.'),
           evidence: {
-            'title': const Loc('Heap grew during the watch', 'الـheap كبر أثناء المراقبة'),
+            'title': const Loc(
+                'Heap grew during the watch', 'الـheap كبر أثناء المراقبة'),
             'detail': Loc(
                 '${growthMb.toStringAsFixed(1)} MB since the watch started '
-                '(warn threshold $memoryGrowthWarnMb MB)',
+                    '(warn threshold $memoryGrowthWarnMb MB)',
                 '${growthMb.toStringAsFixed(1)} ميجا من بداية المراقبة '
-                '(حد التنبيه $memoryGrowthWarnMb ميجا)'),
+                    '(حد التنبيه $memoryGrowthWarnMb ميجا)'),
           },
         ));
       }
@@ -112,7 +117,8 @@ Future<Report> watchReport(
           'المدة: $seconds ثانية، عيّنة كل $intervalSeconds ثانية'),
       Loc('Build: ${session.buildMode}', 'البناء: ${session.buildMode}'),
       if (snapshotFrames)
-        Loc("Frames came from the app's own FrameTiming callback "
+        Loc(
+            "Frames came from the app's own FrameTiming callback "
                 '(SchedulerBinding.addTimingsCallback), not the VM timeline.',
             'الفريمات جاية من FrameTiming callback جوه التطبيق، مش من VM timeline.'),
       Loc('Frames seen: $frameTotal · over budget: $jankyTotal',
@@ -120,7 +126,8 @@ Future<Report> watchReport(
       Loc('Frame budget: ${budget.toStringAsFixed(1)} ms at ${refreshHz}Hz',
           'ميزانية الفريم: ${budget.toStringAsFixed(1)} مللي عند $refreshHz هرتز'),
       if (frameTotal == 0)
-        Loc('No frame events arrived: nothing was being drawn, so jank cannot be judged '
+        Loc(
+            'No frame events arrived: nothing was being drawn, so jank cannot be judged '
                 'from this window.',
             'مفيش أحداث فريمات: مفيش رسم بيحصل، فمش ممكن نحكم على الـjank من النافذة دي.'),
     ],
@@ -144,7 +151,8 @@ Future<Report> watchReport(
   );
 }
 
-String _sampleTable(List<({int heap, double p95, int frames, int janky})> samples,
+String _sampleTable(
+    List<({int heap, double p95, int frames, int janky})> samples,
     {required bool arabic}) {
   final b = StringBuffer();
   // Every column here is about this window, not the run so far: a cumulative
@@ -155,7 +163,8 @@ String _sampleTable(List<({int heap, double p95, int frames, int janky})> sample
   b.writeln('|---|---|---|---|---|');
   for (var i = 0; i < samples.length; i++) {
     final s = samples[i];
-    b.writeln('| ${i + 1} | ${s.frames} | ${s.p95.toStringAsFixed(1)} ms | ${s.janky} | '
+    b.writeln(
+        '| ${i + 1} | ${s.frames} | ${s.p95.toStringAsFixed(1)} ms | ${s.janky} | '
         '${humanBytes(s.heap)} |');
   }
   return b.toString();
@@ -192,11 +201,11 @@ Future<Report> traceReport(
         fromSnapshot = true;
         notes.add(const Loc(
             'No frame events were in the VM timeline, so these are the frames the app measured '
-            'through SchedulerBinding.addTimingsCallback. Build and raster are exact; image '
-            'decode sits inside raster here and is not split out.',
+                'through SchedulerBinding.addTimingsCallback. Build and raster are exact; image '
+                'decode sits inside raster here and is not split out.',
             'مفيش أحداث فريمات في VM timeline، فالأرقام دي من قياس التطبيق نفسه عبر '
-            'SchedulerBinding.addTimingsCallback. build وraster مضبوطين؛ فك الصور جوه raster '
-            'ومش مفصول هنا.'));
+                'SchedulerBinding.addTimingsCallback. build وraster مضبوطين؛ فك الصور جوه raster '
+                'ومش مفصول هنا.'));
       }
     }
   } finally {
@@ -213,16 +222,16 @@ Future<Report> traceReport(
       confidence: Confidence.proven,
       recommendation: Loc(
           'This frame was spent in ${f.culprit}. Look at what ran there before changing '
-          'anything else.',
+              'anything else.',
           'الفريم ده اتصرف في ${f.culprit}. بص على اللي اشتغل هناك قبل ما تغيّر حاجة تانية.'),
       evidence: {
         'title': const Loc('Frame over budget', 'فريم عدّى الميزانية'),
         'detail': Loc(
             '${f.totalMs.toStringAsFixed(1)} ms total: build ${f.buildMs.toStringAsFixed(1)} ms, '
-            'raster ${f.rasterMs.toStringAsFixed(1)} ms, image decode '
-            '${f.decodeMs.toStringAsFixed(1)} ms',
+                'raster ${f.rasterMs.toStringAsFixed(1)} ms, image decode '
+                '${f.decodeMs.toStringAsFixed(1)} ms',
             '${f.totalMs.toStringAsFixed(1)} مللي: build ${f.buildMs.toStringAsFixed(1)}، '
-            'raster ${f.rasterMs.toStringAsFixed(1)}، فك الصور ${f.decodeMs.toStringAsFixed(1)}'),
+                'raster ${f.rasterMs.toStringAsFixed(1)}، فك الصور ${f.decodeMs.toStringAsFixed(1)}'),
       },
     ));
   }
@@ -253,7 +262,11 @@ Future<Report> traceReport(
     ],
     findings: findings,
     notes: notes,
-    facts: {'frames': frames.length, 'overBudget': over.length, 'budgetMs': budget},
+    facts: {
+      'frames': frames.length,
+      'overBudget': over.length,
+      'budgetMs': budget
+    },
   );
 }
 
@@ -293,7 +306,8 @@ Future<Report> memoryReport(
       growth[e.key] = (bytes: dBytes, instances: dInstances);
     }
   }
-  final top = growth.entries.toList()..sort((a, b) => b.value.bytes.compareTo(a.value.bytes));
+  final top = growth.entries.toList()
+    ..sort((a, b) => b.value.bytes.compareTo(a.value.bytes));
 
   // Controllers and subscriptions that are still alive by class count. A count
   // going up while the app sits still is a signal, not a verdict.
@@ -323,16 +337,17 @@ Future<Report> memoryReport(
       confidence: Confidence.likely,
       recommendation: const Loc(
           'Heap grew while the app was idle. Confirm with a repeat: navigate away and back a '
-          'few times and check whether the same classes keep growing.',
+              'few times and check whether the same classes keep growing.',
           'الـheap كبر والتطبيق واقف. أكّد بتكرار: اطلع وارجع للشاشة كذا مرة وشوف لو نفس '
-          'الكلاسات بتكبر.'),
+              'الكلاسات بتكبر.'),
       evidence: {
-        'title': const Loc('Heap grew during an idle window', 'الـheap كبر في نافذة سكون'),
+        'title': const Loc(
+            'Heap grew during an idle window', 'الـheap كبر في نافذة سكون'),
         'detail': Loc(
             '${humanBytes(heapGrowth)} in $seconds s with no navigation scripted. '
-            'Top growth: ${top.take(3).map((e) => '${e.key} ${humanBytes(e.value.bytes)}').join(', ')}',
+                'Top growth: ${top.take(3).map((e) => '${e.key} ${humanBytes(e.value.bytes)}').join(', ')}',
             '${humanBytes(heapGrowth)} في $seconds ثانية من غير تنقل. '
-            'أكبر نمو: ${top.take(3).map((e) => '${e.key} ${humanBytes(e.value.bytes)}').join(', ')}'),
+                'أكبر نمو: ${top.take(3).map((e) => '${e.key} ${humanBytes(e.value.bytes)}').join(', ')}'),
       },
     ));
   }
@@ -345,7 +360,7 @@ Future<Report> memoryReport(
       confidence: Confidence.likely,
       recommendation: const Loc(
           'Instance counts for controllers or subscriptions went up while nothing was '
-          'navigated. Check dispose() on the screens that were open.',
+              'navigated. Check dispose() on the screens that were open.',
           'عدد نسخ متحكّمات أو مستمعين زاد من غير تنقل. راجع dispose() في الشاشات المفتوحة.'),
       evidence: {
         'title': const Loc('Controller and subscription counts grew',
@@ -365,11 +380,13 @@ Future<Report> memoryReport(
     summary: [
       Loc('Window: $seconds s · build ${session.buildMode}',
           'المدة: $seconds ثانية · البناء ${session.buildMode}'),
-      Loc('Heap: ${humanBytes(heapBefore)} -> ${humanBytes(heapAfter)} '
+      Loc(
+          'Heap: ${humanBytes(heapBefore)} -> ${humanBytes(heapAfter)} '
               '(${heapGrowth >= 0 ? '+' : ''}${perVisitMb.toStringAsFixed(2)} MB)',
           'الـheap: ${humanBytes(heapBefore)} -> ${humanBytes(heapAfter)} '
               '(${heapGrowth >= 0 ? '+' : ''}${perVisitMb.toStringAsFixed(2)} ميجا)'),
-      Loc('A projection needs a measured growth per visit and a device budget; this run '
+      Loc(
+          'A projection needs a measured growth per visit and a device budget; this run '
               'measured one window, so no visits-to-exhaustion is claimed here.',
           'التوقع محتاج نمو مقاس لكل زيارة وميزانية جهاز؛ التشغيلة دي قاست نافذة واحدة، '
               'فمفيش توقع لعدد الزيارات هنا.'),
@@ -419,7 +436,8 @@ String _growthTable(List<MapEntry<String, ({int bytes, int instances})>> top,
       : '| Class | Bytes | Instances |');
   b.writeln('|---|---|---|');
   for (final e in top.take(12)) {
-    b.writeln('| ${e.key} | ${humanBytes(e.value.bytes)} | ${e.value.instances} |');
+    b.writeln(
+        '| ${e.key} | ${humanBytes(e.value.bytes)} | ${e.value.instances} |');
   }
   return b.toString();
 }
@@ -455,7 +473,8 @@ Future<Report> cpuReport(
       // The first stack entry is the function the sample was taken in; the
       // index refers to the `functions` table.
       final index = stack.first;
-      final fn = (index >= 0 && index < functions.length) ? functions[index] : null;
+      final fn =
+          (index >= 0 && index < functions.length) ? functions[index] : null;
       final name = fn?.function?.name ?? fn?.resolvedUrl ?? '<unknown>';
       counts[name] = (counts[name] ?? 0) + 1;
     }
@@ -463,7 +482,8 @@ Future<Report> cpuReport(
     await session.close();
   }
 
-  final top = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  final top = counts.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
   if (total > 0) {
     for (final e in top.take(3)) {
       final share = e.value * 100 / total;
@@ -475,13 +495,13 @@ Future<Report> cpuReport(
         confidence: Confidence.likely,
         recommendation: Loc(
             '${e.key} took ${share.toStringAsFixed(0)}% of the samples. If it is synchronous '
-            'work on the UI isolate, it is time the frame could not use.',
+                'work on the UI isolate, it is time the frame could not use.',
             '${e.key} واخد ${share.toStringAsFixed(0)}% من العينات. لو شغل متزامن على الـ'
-            'isolate الرئيسي، ده وقت الفريم ما استفادش بيه.'),
+                'isolate الرئيسي، ده وقت الفريم ما استفادش بيه.'),
         evidence: {
           'title': const Loc('CPU hotspot', 'نقطة تسخين في المعالج'),
-          'detail': Loc('${e.value} of $total samples',
-              '${e.value} من $total عيّنة'),
+          'detail':
+              Loc('${e.value} of $total samples', '${e.value} من $total عيّنة'),
         },
       ));
     }
@@ -492,18 +512,21 @@ Future<Report> cpuReport(
     titleEn: 'CPU hotspots',
     titleAr: 'نقاط تسخين المعالج',
     summary: [
-      Loc('Samples: $total covering ${(spanMs / 1000).toStringAsFixed(1)} s of VM time '
+      Loc(
+          'Samples: $total covering ${(spanMs / 1000).toStringAsFixed(1)} s of VM time '
               '(the service keeps a rolling buffer, not an exact window)',
           'العينات: $total على مدى ${(spanMs / 1000).toStringAsFixed(1)} ثانية من وقت الـVM '
               '(الخدمة بتحتفظ ببافر متحرك، مش نافذة بالظبط)'),
       Loc('Build: ${session.buildMode}', 'البناء: ${session.buildMode}'),
       if (deep)
-        Loc('Deep mode: the sampler ran for longer and costs the app time while it runs, so '
+        Loc(
+            'Deep mode: the sampler ran for longer and costs the app time while it runs, so '
                 'these numbers describe the app being sampled.',
             'الوضع العميق: العينات اشتغلت وقت أطول وبتكلف التطبيق وقت أثناء التشغيل، '
                 'فالأرقام دي بتوصف التطبيق وهو بيتقاس.'),
       if (total == 0)
-        Loc('No CPU samples came back. The VM answers "Profiler is disabled" unless it was '
+        Loc(
+            'No CPU samples came back. The VM answers "Profiler is disabled" unless it was '
                 'started with --profiler or the app is a profile build; the note below carries '
                 'the VM\'s own words.',
             'مفيش عينات معالج رجعت. الـVM بيرد "Profiler is disabled" إلا لو اشتغل بـ--profiler '
@@ -523,7 +546,8 @@ Future<Report> cpuReport(
   );
 }
 
-String _cpuTable(List<MapEntry<String, int>> top, int total, {required bool arabic}) {
+String _cpuTable(List<MapEntry<String, int>> top, int total,
+    {required bool arabic}) {
   final b = StringBuffer();
   b.writeln(arabic
       ? '| الدالة | العينات | النسبة |'
@@ -547,13 +571,14 @@ Future<Report> networkReport({
   Map<String, Object?>? measure,
 }) async {
   final findings = <Finding>[];
-  final entries = (requests?['requests'] as List? ?? const []).whereType<Map>().toList();
+  final entries =
+      (requests?['requests'] as List? ?? const []).whereType<Map>().toList();
   if (entries.isEmpty) {
     notes.add(const Loc(
         'No requests were recorded. Add the runtime helper\'s network interceptor, or pass '
-        '--requests with a JSON file of {url, method, ms, bytes, screen}.',
+            '--requests with a JSON file of {url, method, ms, bytes, screen}.',
         'مفيش طلبات متسجلة. ضيف اعتراض الشبكة من حزمة التشغيل، أو مرّر --requests بملف JSON '
-        'فيه {url, method, ms, bytes, screen}.'));
+            'فيه {url, method, ms, bytes, screen}.'));
   }
 
   final byUrl = <String, List<int>>{};
@@ -567,7 +592,8 @@ Future<Report> networkReport({
   final slow = entries
       .where((e) => ((e['ms'] as num?)?.toInt() ?? 0) > 1000)
       .toList()
-    ..sort((a, b) => ((b['ms'] as num?) ?? 0).compareTo((a['ms'] as num?) ?? 0));
+    ..sort(
+        (a, b) => ((b['ms'] as num?) ?? 0).compareTo((a['ms'] as num?) ?? 0));
   for (final e in slow.take(5)) {
     findings.add(Finding(
       id: 'NET001',
@@ -576,16 +602,16 @@ Future<Report> networkReport({
       confidence: Confidence.proven,
       recommendation: Loc(
           'This call took ${(e['ms'] as num?)?.toInt()} ms. If a screen waits on it, the '
-          'screen is slow for a network reason, not a UI one.',
+              'screen is slow for a network reason, not a UI one.',
           'الطلب ده خد ${(e['ms'] as num?)?.toInt()} مللي. لو شاشة بتستناه، الشاشة بطيئة '
-          'بسبب الشبكة مش الواجهة.'),
+              'بسبب الشبكة مش الواجهة.'),
       evidence: {
         'title': const Loc('Slow request', 'طلب بطيء'),
         'detail': Loc(
             '${e['method'] ?? 'GET'} ${e['url']} - ${(e['ms'] as num?)?.toInt()} ms, '
-            '${humanBytes((e['bytes'] as num?)?.toInt() ?? 0)}',
+                '${humanBytes((e['bytes'] as num?)?.toInt() ?? 0)}',
             '${e['method'] ?? 'GET'} ${e['url']} - ${(e['ms'] as num?)?.toInt()} مللي، '
-            '${humanBytes((e['bytes'] as num?)?.toInt() ?? 0)}'),
+                '${humanBytes((e['bytes'] as num?)?.toInt() ?? 0)}'),
       },
     ));
   }
@@ -597,7 +623,8 @@ Future<Report> networkReport({
       type: 'network',
       severity: 'low',
       confidence: Confidence.proven,
-      recommendation: const Loc('The same URL was called repeatedly; cache it or batch it.',
+      recommendation: const Loc(
+          'The same URL was called repeatedly; cache it or batch it.',
           'نفس العنوان اتنادى كذا مرة؛ خزّنه أو اجمّعه.'),
       evidence: {
         'title': const Loc('Repeated calls', 'طلبات متكررة'),
@@ -607,15 +634,18 @@ Future<Report> networkReport({
     ));
   }
 
-  final totalBytes = entries.fold<int>(0, (s, e) => s + ((e['bytes'] as num?)?.toInt() ?? 0));
-  final slowCount = entries.where((e) => ((e['ms'] as num?)?.toInt() ?? 0) > 1000).length;
+  final totalBytes =
+      entries.fold<int>(0, (s, e) => s + ((e['bytes'] as num?)?.toInt() ?? 0));
+  final slowCount =
+      entries.where((e) => ((e['ms'] as num?)?.toInt() ?? 0) > 1000).length;
   return Report(
     command: 'network',
     titleEn: 'Network cost',
     titleAr: 'تكلفة الشبكة',
     summary: [
       Loc('Requests: ${entries.length}', 'الطلبات: ${entries.length}'),
-      Loc('Payload: ${humanBytes(totalBytes)}', 'الحجم: ${humanBytes(totalBytes)}'),
+      Loc('Payload: ${humanBytes(totalBytes)}',
+          'الحجم: ${humanBytes(totalBytes)}'),
       Loc('Over 1 s: $slowCount', 'أكتر من ثانية: $slowCount'),
       if (measure != null)
         Loc('A measure run was supplied, so a slow screen can be checked against these calls.',
@@ -632,6 +662,10 @@ Future<Report> networkReport({
         ),
     ],
     notes: notes,
-    facts: {'requests': entries.length, 'totalBytes': totalBytes, 'slow': slowCount},
+    facts: {
+      'requests': entries.length,
+      'totalBytes': totalBytes,
+      'slow': slowCount
+    },
   );
 }

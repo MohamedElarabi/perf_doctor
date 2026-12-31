@@ -27,7 +27,9 @@ class _HomePageState extends State<HomePage> {
 ''';
 
 void main() {
-  test('finds an undisposed controller, an unbounded cache and a setState in build', () {
+  test(
+      'finds an undisposed controller, an unbounded cache and a setState in build',
+      () {
     final issues = analyzeSource(relPath: 'lib/home.dart', source: _leaky);
     final codes = issues.map((i) => i.rule.code).toList();
     expect(codes, contains('MEM001'));
@@ -36,7 +38,8 @@ void main() {
     expect(codes, contains('PERF004'));
   });
 
-  test('the undisposed controller has a fix that inserts a dispose override', () {
+  test('the undisposed controller has a fix that inserts a dispose override',
+      () {
     final issues = analyzeSource(relPath: 'lib/home.dart', source: _leaky);
     final leak = issues.firstWhere((i) => i.rule.code == 'MEM001');
     expect(leak.fixable, isTrue);

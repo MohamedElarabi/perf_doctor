@@ -16,8 +16,10 @@ android {
     }
 }
 ''');
-  Directory(p.join(dir.path, 'ios', 'Runner.xcodeproj')).createSync(recursive: true);
-  File(p.join(dir.path, 'ios', 'Runner.xcodeproj', 'project.pbxproj')).writeAsStringSync('''
+  Directory(p.join(dir.path, 'ios', 'Runner.xcodeproj'))
+      .createSync(recursive: true);
+  File(p.join(dir.path, 'ios', 'Runner.xcodeproj', 'project.pbxproj'))
+      .writeAsStringSync('''
 {
 	objects = {
 		A = {
@@ -34,21 +36,25 @@ ${stripSymbols ? '\t\t\t\tDEPLOYMENT_POSTPROCESSING = YES;\n\t\t\t\tSTRIP_INSTAL
 }
 
 void main() {
-  test('finds the missing Android release settings and prepares the change', () {
+  test('finds the missing Android release settings and prepares the change',
+      () {
     final dir = _project(stripSymbols: true);
     final result = analyzeConfig(dir.path);
     expect(result.issues.map((i) => i.rule.code), contains('BUILD001'));
-    final gradle = result.changes.firstWhere((c) => c.path.endsWith('build.gradle'));
+    final gradle =
+        result.changes.firstWhere((c) => c.path.endsWith('build.gradle'));
     expect(gradle.after, contains('minifyEnabled true'));
     expect(gradle.after, contains('shrinkResources true'));
     dir.deleteSync(recursive: true);
   });
 
-  test('reports missing iOS symbol stripping but never edits the Xcode project', () {
+  test('reports missing iOS symbol stripping but never edits the Xcode project',
+      () {
     final dir = _project(stripSymbols: false);
     final result = analyzeConfig(dir.path);
     expect(result.issues.map((i) => i.rule.code), contains('BUILD006'));
-    expect(result.changes.any((c) => c.path.endsWith('project.pbxproj')), isFalse);
+    expect(
+        result.changes.any((c) => c.path.endsWith('project.pbxproj')), isFalse);
     dir.deleteSync(recursive: true);
   });
 

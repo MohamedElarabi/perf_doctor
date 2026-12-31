@@ -59,7 +59,9 @@ void main() {
     expect(init.single.detailEn, contains('before the first frame'));
   });
 
-  test('a channel call from build is flagged, and the channel surface is listed', () {
+  test(
+      'a channel call from build is flagged, and the channel surface is listed',
+      () {
     expect(issues.where((i) => i.rule.code == 'NATIVE001'), hasLength(1));
     final surface = issues.where((i) => i.rule.code == 'NATIVE002').toList();
     expect(surface, hasLength(1));
