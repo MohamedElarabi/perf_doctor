@@ -1,0 +1,32 @@
+name: perf_doctor_example
+description: A Flutter app with the performance problems perf_doctor is meant to find.
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  perf_doctor_runtime:
+    path: ../packages/perf_doctor_runtime
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  perf_doctor:
+    path: ..
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/unused_banner.png
+    - assets/hero_photo.jpg
+    - assets/loading_animation.gif
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf

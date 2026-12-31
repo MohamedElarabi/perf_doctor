@@ -1,0 +1,22 @@
+# Dart and Flutter build output
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+*.iml
+.idea/
+.vscode/
+
+# perf_doctor's own working files: backups, baselines, stored reports, proposals
+.perf_doctor/
+
+# Flutter platform scaffolding generated per machine
+example_app/linux/flutter/ephemeral/
+example_app/android/.gradle/
+example_app/android/local.properties
+example_app/ios/Pods/
+example_app/ios/.symlinks/
+example_app/ios/Flutter/ephemeral/

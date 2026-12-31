@@ -1,0 +1,173 @@
+name: 'Flutter performance check'
+description: 'Scan a Flutter project, compare against the baseline, diff two builds, and post one pull request comment. Reports what it did not measure instead of passing it.'
+branding:
+  icon: activity
+  color: purple
+
+inputs:
+  path:
+    description: 'Project directory, relative to the repository root.'
+    required: false
+    default: '.'
+  version:
+    description: 'perf_doctor version to install from pub.dev. Ignored when `source` is set.'
+    required: false
+    default: 'any'
+  source:
+    description: 'Install from a local path instead of pub.dev (for testing the action itself).'
+    required: false
+    default: ''
+  dart-sdk:
+    description: 'Dart SDK version used to run the tool.'
+    required: false
+    default: 'stable'
+  base-artifact:
+    description: 'APK or IPA built from the base branch, for the size delta. Optional.'
+    required: false
+    default: ''
+  head-artifact:
+    description: 'APK or IPA built from this branch, for the size delta. Optional.'
+    required: false
+    default: ''
+  fail-on-regression:
+    description: 'Fail the job when a rule count went up against the baseline.'
+    required: false
+    default: 'true'
+  comment:
+    description: 'Post the comment on the pull request. Needs pull-requests: write.'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'Token used to post the comment.'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  findings:
+    description: 'Number of findings in this run.'
+    value: ${{ steps.scan.outputs.findings }}
+  comment-path:
+    description: 'Path to the generated comment markdown.'
+    value: ${{ steps.comment.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Dart
+      uses: dart-lang/setup-dart@v1
+      with:
+        sdk: ${{ inputs.dart-sdk }}
+
+    - name: Install perf_doctor
+      shell: bash
+      env:
+        PD_VERSION: ${{ inputs.version }}
+        PD_SOURCE: ${{ inputs.source }}
+      run: |
+        set -euo pipefail
+        if [ -n "$PD_SOURCE" ]; then
+          dart pub global activate --source path "$PD_SOURCE"
+        else
+          dart pub global activate perf_doctor "$PD_VERSION"
+        fi
+        echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/perf-doctor"
+        # A scan that crashes must not look like a clean scan.
+        if ! perf_doctor scan . --json > "$RUNNER_TEMP/perf-doctor/scan.json"; then
+          echo "::error::perf_doctor scan failed. No findings are reported, and this is not a pass."
+          exit 1
+        fi
+        count=$(grep -o '"issueCount":[0-9]*' "$RUNNER_TEMP/perf-doctor/scan.json" | head -1 | cut -d: -f2)
+        echo "findings=${count:-0}" >> "$GITHUB_OUTPUT"
+
+    - name: Compare against baseline
+      id: compare
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        fail="${{ inputs.fail-on-regression }}"
+        if [ ! -f .perf_doctor/baseline.json ]; then
+          echo "::notice::No .perf_doctor/baseline.json on this branch, so no regression check ran. The comment says so. Run 'perf_doctor baseline' on your main branch and commit the file to enable it."
+          exit 0
+        fi
+        args=()
+        if [ "$fail" = "true" ]; then args+=(--fail-on-regression); fi
+        set +e
+        perf_doctor compare . --json "${args[@]}" > "$RUNNER_TEMP/perf-doctor/compare.json"
+        code=$?
+        set -e
+        if [ $code -ne 0 ]; then
+          echo "::error::A performance rule count went up against the baseline. See the pull request comment."
+          exit $code
+        fi
+
+    - name: Size delta
+      id: size
+      if: ${{ inputs.base-artifact != '' && inputs.head-artifact != '' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        perf_doctor size --compare "${{ inputs.base-artifact }}:${{ inputs.head-artifact }}" \
+          --json --out "$RUNNER_TEMP/perf-doctor/size" > /dev/null
+
+    - name: Note missing size inputs
+      if: ${{ inputs.base-artifact == '' || inputs.head-artifact == '' }}
+      shell: bash
+      run: |
+        echo "::notice::Install size was not measured: no base-artifact and head-artifact were given. The comment reports it as not measured."
+
+    - name: Build the pull request comment
+      id: comment
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        args=(--scan "$RUNNER_TEMP/perf-doctor/scan.json"
+              --fix-cmd "perf_doctor fix . --apply && perf_doctor compare ."
+              --repo "${{ github.repository }}"
+              --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              --sha "${{ github.event.pull_request.head.sha || github.sha }}")
+        if [ -f .perf_doctor/baseline.json ]; then
+          args+=(--baseline .perf_doctor/baseline.json)
+        fi
+        if [ -f "$RUNNER_TEMP/perf-doctor/size/size-compare.json" ]; then
+          args+=(--size-compare "$RUNNER_TEMP/perf-doctor/size/size-compare.json")
+        fi
+        perf_doctor pr-comment . "${args[@]}" --out "$RUNNER_TEMP/perf-doctor/comment.md"
+        echo "path=$RUNNER_TEMP/perf-doctor/comment.md" >> "$GITHUB_OUTPUT"
+
+    - name: Post the comment
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -euo pipefail
+        marker='<!-- perf-doctor-report -->'
+        body="$RUNNER_TEMP/perf-doctor/comment.md"
+        { echo "$marker"; cat "$body"; } > "$body.final"
+        # One comment per pull request: update the previous one if it is ours.
+        existing=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+        if [ -n "$existing" ]; then
+          gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" \
+            -F body=@"$body.final" > /dev/null
+        else
+          gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+            -F body=@"$body.final" > /dev/null
+        fi
+
+    - name: Skip the comment outside a pull request
+      if: ${{ inputs.comment == 'true' && github.event_name != 'pull_request' }}
+      shell: bash
+      run: |
+        echo "::notice::Not a pull request event, so no comment was posted. The comment text is in the job log above."
+        cat "$RUNNER_TEMP/perf-doctor/comment.md" >> "$GITHUB_STEP_SUMMARY"

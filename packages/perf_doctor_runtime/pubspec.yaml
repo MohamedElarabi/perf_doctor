@@ -1,0 +1,22 @@
+name: perf_doctor_runtime
+description: >-
+  Debug and profile only companion for perf_doctor. Registers a VM service
+  extension that reports per-widget rebuild counts, image cache size and frame
+  timings to the perf_doctor CLI. Throws if it is ever started in a release build.
+version: 0.1.0
+repository: https://github.com/MohamedElarabi/perf_doctor
+issue_tracker: https://github.com/MohamedElarabi/perf_doctor/issues
+topics:
+  - performance
+  - devtools
+  - tooling
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^5.0.0
