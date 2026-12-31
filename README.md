@@ -5,10 +5,19 @@ difference. Arabic and English output, `file:line` addresses, MIT.
 
 DevTools shows you a graph. This applies the fix and gives you a number.
 
-## Install it today (nothing is published yet)
+## Install
 
-Unzip the package anywhere and run it from there against any project. No publish, no
-dependency to add:
+Add `perf_doctor` as a development dependency to the project you want to scan:
+
+```bash
+dart pub add dev:perf_doctor
+# or: flutter pub add dev:perf_doctor
+```
+
+### Run from source instead
+
+If you prefer not to add a dependency to the project you're scanning, unzip the package
+somewhere and run it from there against your app:
 
 ```bash
 cd perf_doctor
@@ -27,24 +36,9 @@ That is the whole setup. What each command needs from you:
 So the first thing you do on a new project is `scan`, and it works before the project has
 ever compiled.
 
-If you would rather keep it inside your project, use a path dependency:
-
-```yaml
-dev_dependencies:
-  perf_doctor:
-    path: ../perf_doctor
-```
-
-```bash
-flutter pub get
-dart run perf_doctor scan .
-dart run perf_doctor fix . --apply
-dart run perf_doctor undo .            # every command takes the project path
-```
-
-Run those with the `dart` that ships with Flutter (the one `flutter --version` reports),
-not a separate standalone Dart SDK. A standalone SDK cannot resolve `flutter_test`, so
-`dart run` inside a Flutter app fails with a version-solving error instead of scanning.
+Run the source commands with the `dart` that ships with Flutter (the one `flutter --version`
+reports), not a separate standalone Dart SDK. A standalone SDK cannot resolve `flutter_test`,
+so `dart run` inside a Flutter app fails with a version-solving error instead of scanning.
 
 The bundled demo is the same thing:
 
@@ -58,11 +52,12 @@ dart run perf_doctor scan .
 need to build it, and building it is not a shortcut to an APK - for `size`, build your own
 app with `flutter build apk --release` and point `size` at the file that produces.
 
-## Once it is published
+## Now that it is on pub.dev
+
+After adding the development dependency, run it from your app's root:
 
 ```bash
-dart pub add --dev perf_doctor
-# or: flutter pub add --dev perf_doctor
+dart run perf_doctor scan .
 ```
 
 ## The commands

@@ -1,3 +1,7 @@
+## 0.1.2
+
+The README now matches the published package; nothing else changed.
+
 ## 0.1.1
 
 Packaging release: the code is the same as 0.1.0, the package as it arrives from pub is better.
