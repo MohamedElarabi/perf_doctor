@@ -6,6 +6,7 @@ import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
 
 import '../util/localized.dart';
+import '../util/vm_flags.dart';
 
 /// One connection to a running VM, shared by every runtime command.
 ///
@@ -51,11 +52,7 @@ class VmSession {
     var asserts = false;
     try {
       final flags = await service.getFlagList();
-      for (final flag in flags.flags ?? const <Flag>[]) {
-        if (flag.name == 'enable-asserts') {
-          asserts = flag.valueAsString == 'true';
-        }
-      }
+      asserts = assertsFromFlags(flags.flags) ?? false;
     } catch (_) {
       notes.add(const Loc(
           'Could not read the VM flags, so the build mode is unknown.',

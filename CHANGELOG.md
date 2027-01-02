@@ -1,3 +1,19 @@
+## 0.1.3
+
+Two fixes, no new commands.
+
+- `--version` printed `0.1.0` on every release, because the string in
+  `bin/perf_doctor.dart` was never bumped along with the pubspec. It prints
+  `0.1.3`.
+- Build-mode detection asked the VM for a flag named `enable-asserts`, but the
+  VM service reports it as `enable_asserts`, so the lookup never matched and
+  every report said profile or release even when the app was a debug build with
+  asserts on. The name is now normalised before comparing, so either spelling
+  matches, and a real VM was asked to confirm it returns `enable_asserts`.
+- `src/util/vm_flags.dart` holds that lookup, with a test for both spellings.
+
+`analyzer` stays at `>=7.0.0 <9.0.0`, so the package still resolves on Dart 3.7.
+
 ## 0.1.2
 
 The README now matches the published package; nothing else changed.

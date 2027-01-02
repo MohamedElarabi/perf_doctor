@@ -20,7 +20,7 @@ import 'package:perf_doctor/src/report/crashes.dart';
 import 'package:perf_doctor/src/scanner/plugin_rules.dart';
 import 'package:perf_doctor/src/runtime/symbols.dart';
 
-const String version = '0.1.0';
+const String version = '0.1.3';
 
 Future<void> main(List<String> argv) async {
   final parser = ArgParser()
